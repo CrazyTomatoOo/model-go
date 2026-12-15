@@ -1,0 +1,94 @@
+/* Variant A「层级」— luminance tiers (Grafana baseline). Separation comes
+   purely from luminance steps (shell #0D1117 / content #151A23 / card
+   #1D2432) plus 1px rgba(148,163,184,0.12) hairlines. Shadows near-zero.
+   Indigo fills for primary/selected; cyan (#13C2C2) only for links, focus,
+   and data accents. Signature: one indigo→cyan gradient on the wordmarks. */
+
+html[data-prototype-variant='A'] {
+  color-scheme: dark;
+}
+
+/* Content tier: body shows through the (transparent) antd Layout. */
+html[data-prototype-variant='A'] body {
+  background-color: #151A23;
+}
+
+/* Shell tier: chrome drops from indigo to the darkest tier. The chrome ink
+   vars are injected inline by AppShell, so they need !important to win. */
+html[data-prototype-variant='A'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='A'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='A'] .shell-drawer div.ant-drawer-content {
+  background-color: #0D1117;
+}
+
+html[data-prototype-variant='A'] .shell-chrome {
+  --shell-ink: rgba(230, 237, 243, 0.92) !important;
+  --shell-ink-dim: rgba(230, 237, 243, 0.65) !important;
+  --shell-ink-hover: rgba(148, 163, 184, 0.14) !important;
+  --shell-ink-active: rgba(148, 163, 184, 0.2) !important;
+  --shell-hairline: rgba(148, 163, 184, 0.12) !important;
+}
+
+/* Hairline separation: sider right edge (menu border), header bottom edge. */
+html[data-prototype-variant='A'] .ant-layout-header.shell-chrome {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+/* Menu on the dark shell: indigo fill for the selected item. */
+html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(230, 237, 243, 0.65);
+}
+
+html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: rgba(230, 237, 243, 0.92);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  color: #FFFFFF;
+  background: #2F54EB;
+}
+
+/* Signature moment: the ONE gradient in the variant — indigo→cyan wordmark. */
+html[data-prototype-variant='A'] .shell-header .shell-brand,
+html[data-prototype-variant='A'] .login-brand .login-brand-title {
+  background: linear-gradient(90deg, #85A5FF 0%, #13C2C2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cards: top tier, hairline border, near-zero shadow. */
+html[data-prototype-variant='A'] .overview-card.ant-card,
+html[data-prototype-variant='A'] .login-card {
+  background: #1D2432;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Login page sits on the shell tier so the card reads as the top step. */
+html[data-prototype-variant='A'] .login-page {
+  background: #0D1117;
+}
+
+/* Overview accents: card icon chips and stat icons go cyan. */
+html[data-prototype-variant='A'] .overview-card .overview-card-icon,
+html[data-prototype-variant='A'] .overview-stats-tile .overview-stats-tile-icon {
+  color: #13C2C2;
+  background: rgba(19, 194, 194, 0.12);
+}
+
+/* Status palette, bright step for dark: success / error / warning. */
+html[data-prototype-variant='A'] .overview-gpu-dot[data-status='online'] {
+  background: #6CCF8E;
+}
+
+html[data-prototype-variant='A'] .overview-gpu-dot[data-status='offline'] {
+  background: #FF5286;
+}
+
+/* Cyan focus rings on interactive chrome. */
+html[data-prototype-variant='A'] .shell-icon-button:focus-visible,
+html[data-prototype-variant='A'] .shell-user-button:focus-visible {
+  outline-color: #13C2C2;
+}

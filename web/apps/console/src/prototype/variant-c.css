@@ -1,0 +1,78 @@
+/* Variant C「品牌框」— brand frame. The shell stays a brand-colored frame,
+   dark-adapted: deep indigo gradient sider + solid #10239E header with the
+   existing white chrome ink (chromeInkVars already on the elements, so no
+   --shell-ink-* overrides here). The content area goes dark neutral and the
+   separation is the color contrast between frame and content, plus one
+   hairline. Cyan appears inside the content for data accents. Signature:
+   cyan-underlined wordmark on the brand frame. */
+
+html[data-prototype-variant='C'] {
+  color-scheme: dark;
+}
+
+/* Content area: dark neutral tiers. */
+html[data-prototype-variant='C'] body {
+  background-color: #0D1117;
+}
+
+/* Brand frame: indigo gradient sider, solid deep-indigo header/drawer. */
+html[data-prototype-variant='C'] .ant-layout-sider.shell-chrome {
+  background: linear-gradient(180deg, #1D39C4 0%, #10239E 100%);
+}
+
+html[data-prototype-variant='C'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='C'] .shell-drawer div.ant-drawer-content {
+  background-color: #10239E;
+}
+
+/* Hairline where the brand frame meets the neutral content. */
+html[data-prototype-variant='C'] .ant-layout-header.shell-chrome {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+html[data-prototype-variant='C'] .ant-layout-sider.shell-chrome {
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+/* Menu stays white-ink on the brand frame (chromeMenuTokens); the selected
+   item only gets a touch more presence. */
+html[data-prototype-variant='C'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Signature: cyan underline on the wordmark. */
+html[data-prototype-variant='C'] .shell-header .shell-brand {
+  padding-bottom: 2px;
+  border-bottom: 2px solid #13C2C2;
+}
+
+html[data-prototype-variant='C'] .login-brand .login-brand-title {
+  color: #85A5FF;
+}
+
+/* Cards: neutral dark top tier over the content base. */
+html[data-prototype-variant='C'] .overview-card.ant-card,
+html[data-prototype-variant='C'] .login-card {
+  background: #1D2432;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+html[data-prototype-variant='C'] .login-page {
+  background: #0D1117;
+}
+
+/* Cyan data accents inside the content area only. */
+html[data-prototype-variant='C'] .overview-card .overview-card-icon,
+html[data-prototype-variant='C'] .overview-stats-tile .overview-stats-tile-icon {
+  color: #13C2C2;
+  background: rgba(19, 194, 194, 0.12);
+}
+
+html[data-prototype-variant='C'] .overview-gpu-dot[data-status='online'] {
+  background: #6CCF8E;
+}
+
+html[data-prototype-variant='C'] .overview-gpu-dot[data-status='offline'] {
+  background: #FF5286;
+}

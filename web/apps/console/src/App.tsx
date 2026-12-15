@@ -1,8 +1,8 @@
-import { ConfigProvider } from 'antd';
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import LocaleProvider from './antd/LocaleProvider';
 import LoginPage from './pages/LoginPage';
+import PrototypeProvider from './prototype/PrototypeProvider';
 import DocumentTitle from './router/DocumentTitle';
 import GuardLoading from './router/GuardLoading';
 import {
@@ -11,7 +11,6 @@ import {
   RequireAuth,
   RequirePasswordChange,
 } from './router/guards';
-import { brandTheme } from './theme/brand';
 
 // 重页面走 dynamic import，避免全量进入首屏 bundle（issue #22）
 const ConsoleShellPage = lazy(() => import('./pages/ConsoleShellPage'));
@@ -21,14 +20,14 @@ const ForbiddenPage = lazy(() => import('./pages/ForbiddenPage'));
 
 export default function App() {
   return (
-    <ConfigProvider theme={brandTheme}>
-      <LocaleProvider>
-        <BrowserRouter>
+    <BrowserRouter>
+      <PrototypeProvider>
+        <LocaleProvider>
           <DocumentTitle />
           <AppRoutes />
-        </BrowserRouter>
-      </LocaleProvider>
-    </ConfigProvider>
+        </LocaleProvider>
+      </PrototypeProvider>
+    </BrowserRouter>
   );
 }
 

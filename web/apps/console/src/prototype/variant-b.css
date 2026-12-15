@@ -1,0 +1,105 @@
+/* Variant B「光环」— cyan glow tech. Tiers one step darker than A
+   (#0A0E14 / #11161F / #1A2130); separation is hairlines PLUS glow accents:
+   cyan indicator bar + faint glow on the selected menu item, cyan
+   border-brighten on card hover, cyan focus rings. Signature: a radial
+   indigo/cyan glow behind the login card. No blur, no glass. */
+
+html[data-prototype-variant='B'] {
+  color-scheme: dark;
+}
+
+html[data-prototype-variant='B'] body {
+  background-color: #11161F;
+}
+
+html[data-prototype-variant='B'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='B'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='B'] .shell-drawer div.ant-drawer-content {
+  background-color: #0A0E14;
+}
+
+html[data-prototype-variant='B'] .shell-chrome {
+  --shell-ink: rgba(230, 237, 243, 0.92) !important;
+  --shell-ink-dim: rgba(230, 237, 243, 0.6) !important;
+  --shell-ink-hover: rgba(148, 163, 184, 0.12) !important;
+  --shell-ink-active: rgba(148, 163, 184, 0.18) !important;
+  --shell-hairline: rgba(148, 163, 184, 0.1) !important;
+}
+
+html[data-prototype-variant='B'] .ant-layout-header.shell-chrome {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+/* Selected menu item: cyan left-indicator bar + faint cyan glow. */
+html[data-prototype-variant='B'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(230, 237, 243, 0.6);
+  border-left: 2px solid transparent;
+}
+
+html[data-prototype-variant='B'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: #13C2C2;
+  background: rgba(19, 194, 194, 0.08);
+}
+
+html[data-prototype-variant='B'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  color: #13C2C2;
+  background: rgba(19, 194, 194, 0.12);
+  border-left-color: #13C2C2;
+  box-shadow: 0 0 12px rgba(19, 194, 194, 0.25);
+}
+
+/* Signature: gradient wordmark, and a radial indigo/cyan glow behind the
+   login card over the darkest tier. */
+html[data-prototype-variant='B'] .login-page {
+  background:
+    radial-gradient(600px 300px at 50% 0%, rgba(47, 84, 235, 0.25), transparent),
+    #0A0E14;
+}
+
+html[data-prototype-variant='B'] .login-brand .login-brand-title {
+  background: linear-gradient(90deg, #85A5FF 0%, #13C2C2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cards: top tier; hover lifts with a cyan border-brighten. */
+html[data-prototype-variant='B'] .overview-card.ant-card,
+html[data-prototype-variant='B'] .login-card {
+  background: #1A2130;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+html[data-prototype-variant='B'] .overview-card.ant-card:hover {
+  border-color: rgba(19, 194, 194, 0.45);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 16px rgba(19, 194, 194, 0.12);
+}
+
+/* Data accents cyan; status dots get a faint halo of their own color. */
+html[data-prototype-variant='B'] .overview-card .overview-card-icon,
+html[data-prototype-variant='B'] .overview-stats-tile .overview-stats-tile-icon {
+  color: #13C2C2;
+  background: rgba(19, 194, 194, 0.12);
+}
+
+html[data-prototype-variant='B'] .overview-gpu-dot[data-status='online'] {
+  background: #6CCF8E;
+  box-shadow: 0 0 6px rgba(108, 207, 142, 0.5);
+}
+
+html[data-prototype-variant='B'] .overview-gpu-dot[data-status='offline'] {
+  background: #FF5286;
+  box-shadow: 0 0 6px rgba(255, 82, 134, 0.5);
+}
+
+/* Cyan focus rings everywhere on the shell. */
+html[data-prototype-variant='B'] .shell-icon-button:focus-visible,
+html[data-prototype-variant='B'] .shell-user-button:focus-visible {
+  outline-color: #13C2C2;
+}

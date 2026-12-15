@@ -1,4 +1,4 @@
-import type { ThemeConfig } from 'antd';
+import { theme, type ThemeConfig } from 'antd';
 
 /**
  * Brand seed tokens — the #28 brand decision (indigo primary, antd geometry).
@@ -14,18 +14,32 @@ export const brandSeeds = {
   sizeStep: 4,
 } as const;
 
+export type ColorScheme = 'light' | 'dark';
+
 /**
- * Global antd theme.
- *
- * Dark-mode wiring point (#26 research): when the dark theme ships, add
- * `algorithm: theme.darkAlgorithm` here, keyed off the active color scheme;
- * `brandSeeds` above stays shared and no other token changes. Intentionally
- * not shipped in this round (spec #32 Out of Scope).
+ * Global antd theme for a given color scheme (#26 wiring rule): dark swaps in
+ * theme.darkAlgorithm and tunes the dark map via the colorBgBase seed only —
+ * never hand-written dark map tokens, never a custom algorithm. Per-variant
+ * seed-level adjustments (prototype/) come in through `overrides` and are
+ * merged last.
  *
  * `cssVar: true` lays tokens out as CSS variables (`--ant-*` on :root), which
  * is both the dark wiring surface and what the E2E smoke test asserts against.
  */
-export const brandTheme: ThemeConfig = {
-  cssVar: true,
-  token: { ...brandSeeds },
-};
+export function brandThemeFor(
+  scheme: ColorScheme,
+  overrides?: ThemeConfig['token'],
+): ThemeConfig {
+  return {
+    cssVar: true,
+    algorithm: scheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
+    token: {
+      ...brandSeeds,
+      ...(scheme === 'dark' ? { colorBgBase: '#0D1117' } : {}),
+      ...overrides,
+    },
+  };
+}
+
+/** Light theme — the production default until dark ships (spec #32). */
+export const brandTheme: ThemeConfig = brandThemeFor('light');
