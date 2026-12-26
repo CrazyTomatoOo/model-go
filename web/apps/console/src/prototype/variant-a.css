@@ -88,7 +88,7 @@ html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-gpu-dot[dat
   background: #6CCF8E;
 }
 html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-gpu-dot[data-status='offline'] {
-  background: #FF5286;
+  background: #64748B;
 }
 html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-icon-button:focus-visible,
 html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-user-button:focus-visible {
@@ -158,7 +158,7 @@ html[data-prototype-variant='A'][data-color-scheme='light'] .overview-gpu-dot[da
   background: #389E0D;
 }
 html[data-prototype-variant='A'][data-color-scheme='light'] .overview-gpu-dot[data-status='offline'] {
-  background: #CF1322;
+  background: #64748B;
 }
 
 /* Numeric alignment */
