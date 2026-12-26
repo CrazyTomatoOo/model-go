@@ -5,8 +5,12 @@ import { expect, signedInMe, test } from './fixtures';
 // the logout confirm flow. Assertions hit user-observable surfaces only:
 // computed colors, landmarks, roles, URLs, and network effects.
 
-/** Brand indigo #2F54EB as a computed rgb() value. */
-const BRINDIGO = 'rgb(47, 84, 235)';
+/**
+ * The shell chrome surface still consumes `var(--ant-color-primary)` (T1 #48
+ * keeps the shell CSS untouched; T2 re-skins it), so in the default flagship
+ * dark scheme the seed #2F54EB derives to #2b4acb — rgb(43, 74, 203).
+ */
+const CHROME_PRIMARY = 'rgb(43, 74, 203)';
 
 test.beforeEach(async ({ authMocks }) => {
   authMocks.me = signedInMe();
@@ -19,14 +23,14 @@ test('header and side menu use the brand indigo surface at full width', async ({
   const header = page.locator('.ant-layout-header');
   await expect(header).toBeVisible();
   const headerBg = await header.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(headerBg).toBe(BRINDIGO);
+  expect(headerBg).toBe(CHROME_PRIMARY);
 
   // Full side menu with the overview entry (zh locale per playwright.config).
   const sider = page.locator('.ant-layout-sider');
   await expect(sider).toBeVisible();
   await expect(sider).not.toHaveClass(/ant-layout-sider-collapsed/);
   const siderBg = await sider.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(siderBg).toBe(BRINDIGO);
+  expect(siderBg).toBe(CHROME_PRIMARY);
   await expect(page.getByRole('menuitem', { name: '控制台' })).toBeVisible();
 
   // The content area is a <main> landmark (shell chrome owns the landmarks).

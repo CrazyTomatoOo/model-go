@@ -11,7 +11,8 @@ import {
   RequireAuth,
   RequirePasswordChange,
 } from './router/guards';
-import { brandTheme } from './theme/brand';
+import { ColorSchemeProvider, useColorScheme } from './theme/ColorSchemeProvider';
+import { brandThemeFor } from './theme/brand';
 
 // 重页面走 dynamic import，避免全量进入首屏 bundle（issue #22）
 const ConsoleShellPage = lazy(() => import('./pages/ConsoleShellPage'));
@@ -21,7 +22,17 @@ const ForbiddenPage = lazy(() => import('./pages/ForbiddenPage'));
 
 export default function App() {
   return (
-    <ConfigProvider theme={brandTheme}>
+    <ColorSchemeProvider>
+      <ThemedRoot />
+    </ColorSchemeProvider>
+  );
+}
+
+/** Bridges the scheme state into the antd theme without re-rendering the router. */
+function ThemedRoot() {
+  const scheme = useColorScheme();
+  return (
+    <ConfigProvider theme={brandThemeFor(scheme)}>
       <LocaleProvider>
         <BrowserRouter>
           <DocumentTitle />
