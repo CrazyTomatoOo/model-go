@@ -177,9 +177,8 @@ test.describe('GuardLoading (spec §4.14)', () => {
 
   test('signed-in pending state settles onto the shell in light', async ({ page, authMocks }) => {
     await useScheme(page, 'light');
-    authMocks.me = signedInMe();
-    // Wrap the reply with a delay by overriding after the fixture default:
-    // mockAuthApi reads mocks at request time, so set it before navigation.
+    // Delayed signed-in /auth/me (fixtures delayMs): the guard loading branch
+    // is observable in the light scheme, then settles onto the shell.
     authMocks.me = { ...signedInMe(), delayMs: 1200 };
     await page.goto('/');
 
