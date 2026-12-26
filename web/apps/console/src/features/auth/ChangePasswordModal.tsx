@@ -6,6 +6,7 @@ import { ChangePasswordError, changePassword } from './changePassword';
 import { passwordPolicyIssue } from './passwordPolicy';
 import useCountdown from '../../lib/useCountdown';
 import PasswordPolicyList from './PasswordPolicyList';
+import './ChangePasswordModal.css';
 
 type ChangePasswordModalProps = {
   open: boolean;
@@ -227,7 +228,11 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
               <Alert
                 type="error"
                 showIcon
-                message={t(alert.key, { seconds: countdownLeft })}
+                message={
+                  // Countdown digits ride `.tnum` (§4.8): the per-second tick
+                  // must not shift the line horizontally.
+                  <span className="tnum">{t(alert.key, { seconds: countdownLeft })}</span>
+                }
                 closable={alert.seconds === null}
                 onClose={() => setAlert(null)}
               />

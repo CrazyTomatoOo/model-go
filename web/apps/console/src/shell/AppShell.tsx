@@ -3,7 +3,8 @@ import type { MenuProps } from 'antd';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { chromeInkVars, chromeMenuTokens } from './chromeTokens';
+import { useColorScheme } from '../theme/ColorSchemeProvider';
+import { chromeInkVarsFor, chromeMenuTokensFor } from './chromeTokens';
 import { requestChangePassword } from './changePasswordBus';
 import { KeyIcon, MenuIcon, OverviewIcon } from './icons';
 import LanguageSwitch from './LanguageSwitch';
@@ -57,7 +58,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const tier = useViewportTier();
   const navigate = useNavigate();
   const location = useLocation();
+  const scheme = useColorScheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Per-scheme chrome tokens (spec §3.2): the whole palette swaps with the
+  // theme, single-sourced in chromeTokens.ts.
+  const chromeInkVars = chromeInkVarsFor(scheme);
+  const chromeMenuTokens = chromeMenuTokensFor(scheme);
 
   // Leaving the mobile tier hides the drawer; never leave it dangling.
   useEffect(() => {

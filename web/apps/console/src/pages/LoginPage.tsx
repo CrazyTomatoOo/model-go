@@ -91,6 +91,15 @@ export default function LoginPage() {
       ? t('login.rateLimited', { seconds: cooldownLeft })
       : t(ERROR_KEY_BY_CODE[code]);
 
+  // The 429 countdown carries per-second digits (§4.8): ride `.tnum` so the
+  // tick never shifts the line horizontally.
+  const alertMessage =
+    error !== null && error.code === 'RATE_LIMITED' ? (
+      <span className="tnum">{errorMessage(error.code)}</span>
+    ) : (
+      errorMessage(error?.code ?? 'NETWORK_ERROR')
+    );
+
   return (
     <div className="login-page">
       {/* Centered-card layout (#34; literal #29 checklist form per the #39
@@ -132,7 +141,7 @@ export default function LoginPage() {
                 <Alert
                   type="error"
                   showIcon
-                  message={errorMessage(error.code)}
+                  message={alertMessage}
                   closable={error.code !== 'RATE_LIMITED'}
                   onClose={() => setError(null)}
                 />

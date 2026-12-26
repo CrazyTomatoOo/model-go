@@ -5,28 +5,49 @@ import { expect, signedInMe, test } from './fixtures';
 // the logout confirm flow. Assertions hit user-observable surfaces only:
 // computed colors, landmarks, roles, URLs, and network effects.
 
-/** Brand indigo #2F54EB as a computed rgb() value. */
-const BRINDIGO = 'rgb(47, 84, 235)';
+/**
+ * T2 (#49) re-skins the chrome: header/sider/drawer surfaces consume
+ * `var(--shell-bg)` — flagship dark `#0D1117` (rgb(13, 17, 23)) — instead of
+ * the indigo primary. The light scheme is exercised in shell-theme.spec.ts.
+ */
+const DARK_SHELL = 'rgb(13, 17, 23)';
 
 test.beforeEach(async ({ authMocks }) => {
   authMocks.me = signedInMe();
 });
 
-test('header and side menu use the brand indigo surface at full width', async ({ page }) => {
+test('header and sider use the shell surface at full width with hairline separation', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
   const header = page.locator('.ant-layout-header');
   await expect(header).toBeVisible();
   const headerBg = await header.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(headerBg).toBe(BRINDIGO);
+  expect(headerBg).toBe(DARK_SHELL);
+  // Full-length 1px hairline on the header's bottom edge (§3.1).
+  const headerBorder = await header.evaluate(
+    (el) => `${getComputedStyle(el).borderBottomWidth} ${getComputedStyle(el).borderBottomStyle}`,
+  );
+  expect(headerBorder).toBe('1px solid');
 
   // Full side menu with the overview entry (zh locale per playwright.config).
   const sider = page.locator('.ant-layout-sider');
   await expect(sider).toBeVisible();
   await expect(sider).not.toHaveClass(/ant-layout-sider-collapsed/);
   const siderBg = await sider.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(siderBg).toBe(BRINDIGO);
+  expect(siderBg).toBe(DARK_SHELL);
+  // Full-length hairline on the sider's right edge; the menu list itself has
+  // no half border (its border-inline-end is cancelled).
+  const siderBorder = await sider.evaluate(
+    (el) => `${getComputedStyle(el).borderRightWidth} ${getComputedStyle(el).borderRightStyle}`,
+  );
+  expect(siderBorder).toBe('1px solid');
+  await expect(page.locator('.shell-chrome .ant-menu.ant-menu-root.ant-menu-inline')).toHaveCSS(
+    'border-inline-end-width',
+    '0px',
+  );
   await expect(page.getByRole('menuitem', { name: '控制台' })).toBeVisible();
 
   // The content area is a <main> landmark (shell chrome owns the landmarks).

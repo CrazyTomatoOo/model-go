@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { apiFetch } from '../lib/request';
+import { useColorScheme, useSetColorScheme } from '../theme/ColorSchemeProvider';
 import { requestChangePassword } from './changePasswordBus';
-import { KeyIcon, LogoutIcon } from './icons';
+import { KeyIcon, LogoutIcon, ThemeIcon } from './icons';
 import { getInitials } from './initials';
 
 /**
@@ -22,11 +23,18 @@ export default function UserMenu() {
   const { t } = useTranslation();
   const { user, clearUser } = useAuth();
   const navigate = useNavigate();
+  const scheme = useColorScheme();
+  const setScheme = useSetColorScheme();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const name = user?.display_name?.trim() || user?.username || '';
   const initials = getInitials(name);
+
+  // Label names the TARGET theme — what the click switches to (#48).
+  const toggleTheme = () => {
+    setScheme(scheme === 'dark' ? 'light' : 'dark');
+  };
 
   const handleChangePassword = () => {
     if (!requestChangePassword()) {
@@ -60,6 +68,16 @@ export default function UserMenu() {
         trigger={['click']}
         menu={{
           items: [
+            {
+              // First entry (#48): theme toggle only — no navigation, no
+              // auth side effects, no dialogs. Sits directly above
+              // change-password (spec #47 decision 3: the single divider
+              // separates the logout entry, no extra one up here).
+              key: 'theme-toggle',
+              icon: <ThemeIcon />,
+              label: t(scheme === 'dark' ? 'shell.theme.toLight' : 'shell.theme.toDark'),
+              onClick: toggleTheme,
+            },
             {
               key: 'change-password',
               icon: <KeyIcon />,

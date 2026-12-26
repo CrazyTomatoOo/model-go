@@ -60,6 +60,15 @@ export function KeyIcon(props: IconProps) {
   );
 }
 
+/** Half-moon — color-scheme toggle entry (#48). */
+export function ThemeIcon(props: IconProps) {
+  return (
+    <ShellSvg {...props}>
+      <path d="M8 2.5a5.5 5.5 0 1 0 5.5 5.5A4.4 4.4 0 0 1 8 2.5Z" />
+    </ShellSvg>
+  );
+}
+
 /** Door arrow — logout entry. */
 export function LogoutIcon(props: IconProps) {
   return (

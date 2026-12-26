@@ -2,10 +2,18 @@
    Component-level styles stay co-located with their components. */
 
 :root {
-  /* Dark wiring point (checklist B6): declare both schemes so native form
-     controls and scrollbars stay correct once dark ships; the palette
-     itself stays light for now. */
+  /* Static default only: the active scheme is set inline on <html> by
+     ColorSchemeProvider (style.colorScheme), which overrides this rule.
+     Declared here so native form controls and scrollbars behave before the
+     provider's first paint. */
   color-scheme: light dark;
+}
+
+/* Numeric alignment utility (#48, spec §2.7): opt-in tabular figures for
+   metric values, counters, timestamps and IDs so digits never jitter.
+   Never enable globally on body. */
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
 html,
@@ -19,17 +27,46 @@ body {
   background-color: var(--ant-color-bg-layout, #f5f5f5);
   font-family: var(
     --ant-font-family,
+    'Inter Variable',
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    'Noto Sans',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
     sans-serif
   );
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Field-level validation error text (§4.8 AA fix, #49 T2): antd defaults the
+   explainer to `colorError`, which fails 4.5:1 on the card surfaces in both
+   schemes. Scheme-scoped overrides here — the global colorErrorText token is
+   deliberately untouched (Alert message must stay colorText per §4.9). */
+html[data-color-scheme='dark'] .ant-form-item .ant-form-item-explain-error {
+  color: #ff7a8a;
+}
+
+html[data-color-scheme='light'] .ant-form-item .ant-form-item-explain-error {
+  color: #cf1322;
+}
+
+/* Floating-layer hairlines (§2.7, #49 T2 + #50 T3): Modal/Dropdown elevated
+   faces get a 1px secondary border so their edge reads against shell and
+   content surfaces. Portaled to <body>, so the rules live here (global.css
+   is the one stylesheet guaranteed to load for every portal). The modal
+   rule is root-qualified to out-specify antd's runtime
+   `.ant-modal .ant-modal-content` reset (border: 0, injected later);
+   the dropdown border sits on the <ul> itself — divider items are <li>s
+   inside with their own padding, so nothing doubles up. */
+.ant-modal-root .ant-modal .ant-modal-content {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
+.ant-dropdown .ant-dropdown-menu {
+  border: 1px solid var(--ant-color-border-secondary);
 }
 
 /* Checklist B5: dampen motion for users who prefer less. antd animations are

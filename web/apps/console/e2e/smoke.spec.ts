@@ -10,16 +10,17 @@ test('brand theme exposes the indigo color token as a CSS variable', async ({ pa
 
   // antd 5.29 scopes cssVar tokens under a themed wrapper class rather than
   // :root; custom properties inherit, so the computed value is read from a
-  // themed component.
+  // themed component. The default scheme is flagship dark (#48), where the
+  // shared #2F54EB seed derives to #2b4acb.
   const primaryVar = await submit.evaluate((el) =>
     getComputedStyle(el).getPropertyValue('--ant-color-primary'),
   );
-  expect(primaryVar.trim().toLowerCase()).toBe('#2f54eb');
+  expect(primaryVar.trim().toLowerCase()).toBe('#2b4acb');
 
   // The theme must reach components, not just the token table — the primary
-  // button is rendered in the brand indigo (#2F54EB → rgb(47, 84, 235)).
+  // button is rendered in the derived indigo (#2b4acb → rgb(43, 74, 203)).
   const submitBg = await submit.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(submitBg).toBe('rgb(47, 84, 235)');
+  expect(submitBg).toBe('rgb(43, 74, 203)');
 });
 
 test('document.title follows the route using i18n copy', async ({ page, authMocks }) => {
