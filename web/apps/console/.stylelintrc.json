@@ -1,0 +1,24 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "color-hex-length": null,
+    "color-function-notation": null,
+    "alpha-value-notation": null,
+    "color-function-alias-notation": null,
+    "property-no-vendor-prefix": [true, { "severity": "warning" }],
+    "declaration-property-value-disallowed-list": {
+      "/^transition$/": ["/(^|\\s)all(\\s|$)/"]
+    },
+    "declaration-block-no-redundant-longhand-properties": null,
+    "custom-property-empty-line-before": null,
+    "declaration-empty-line-before": null,
+    "comment-empty-line-before": null,
+    "no-descending-specificity": null,
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    "rule-empty-line-before": null,
+    "media-feature-range-notation": null
+  },
+  "ignoreFiles": ["dist/**", "node_modules/**", "coverage/**"]
+}

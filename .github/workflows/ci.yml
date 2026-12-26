@@ -92,6 +92,9 @@ jobs:
       - name: Lint
         run: pnpm --filter @model-go/console lint
 
+      - name: Knip (unused exports/deps)
+        run: pnpm --filter @model-go/console knip
+
       - name: Test
         run: pnpm --filter @model-go/console test
 

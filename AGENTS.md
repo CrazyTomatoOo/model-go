@@ -13,3 +13,7 @@ Default canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `read
 ### Domain docs
 
 Multi-context layout: root `GLOSSARY-MAP.md` pointing at per-context glossaries under `docs/glossary/`. See `docs/agents/domain.md`.
+
+### Frontend
+
+Console app lives under `web/` (pnpm workspace, filter `@model-go/console`). See `web/README.md` for commands, layout map, and e2e seams before touching frontend code.
