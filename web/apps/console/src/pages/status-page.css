@@ -1,0 +1,25 @@
+/* Status pages (#34, re-skinned by #51 T4; spec §4.15/§6.1 rows 4-5): the
+   Result floats directly on the layout canvas. The wrapper stays transparent
+   over body's colorBgLayout so no light/white surface flashes through in
+   either scheme. */
+
+.status-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+/* Result title keeps the strongest ink (colorText — antd's default is already
+   colorTextHeading = colorText, pinned here so the AA contract is explicit).
+   Result subtitle must be overridden explicitly: antd resolves it to the
+   0.45-alpha tertiary tone, which fails 4.5:1 (§4.2/§4.15 AA fix). */
+.status-page .ant-result-title {
+  color: var(--ant-color-text);
+}
+
+.status-page .ant-result-subtitle {
+  color: var(--ant-color-text-secondary);
+}

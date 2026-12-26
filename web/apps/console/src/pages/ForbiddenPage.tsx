@@ -2,6 +2,7 @@ import { Button, Result } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import './status-page.css';
 
 /** Seconds before the 403 page sends the visitor back to the console home. */
 const REDIRECT_SECONDS = 3;
@@ -28,20 +29,20 @@ export default function ForbiddenPage() {
   }, [secondsLeft, navigate]);
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    // Transparent wrapper over body's colorBgLayout (§4.15): no white/light
+    // flash under the Result in either scheme. The countdown subtitle rides a
+    // .tnum container so per-second digits cannot shift the line.
+    <div className="status-page">
       <Result
         status="403"
         title={t('forbidden.title')}
-        subTitle={`${t('forbidden.subTitle')} ${t('forbidden.countdown', {
-          seconds: secondsLeft,
-        })}`}
+        subTitle={
+          <span className="tnum">
+            {`${t('forbidden.subTitle')} ${t('forbidden.countdown', {
+              seconds: secondsLeft,
+            })}`}
+          </span>
+        }
         extra={
           <Button type="primary" onClick={() => navigate('/', { replace: true })}>
             {t('forbidden.backHome')}

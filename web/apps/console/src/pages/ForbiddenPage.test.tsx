@@ -27,6 +27,11 @@ describe('ForbiddenPage', () => {
     screen.getByText('Access Denied');
     expect(screen.getByText(/Returning in 3s/)).toBeTruthy();
 
+    // T4 (#51, spec §4.15): the countdown subtitle rides a `.tnum` wrapper so
+    // per-second digits never shift the line horizontally (tabular figures).
+    const subtitle = screen.getByText(/Returning in 3s/);
+    expect(subtitle.closest('.tnum')).not.toBeNull();
+
     // One act() per second: each flush lets the effect re-arm the next tick,
     // matching how the real timers cascade in the browser.
     for (let step = 0; step < 3; step++) {

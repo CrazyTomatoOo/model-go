@@ -2,5 +2,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   min-height: 100vh;
+  /* §4.14 (#51 T4): the fullscreen auth-pending canvas must explicitly carry
+     the layout tone so the dark default never flashes a light wrapper while
+     /auth/me is in flight (body already rides the same token — this keeps the
+     guarantee on the guard's own surface too). */
+  background: var(--ant-color-bg-layout);
 }
