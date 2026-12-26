@@ -1,5 +1,12 @@
 import { contrastRatio, effectiveTextContrast, parseColor } from '../src/theme/contrast';
-import { expect, signedInMe, test } from './fixtures';
+import {
+  expect,
+  forcedChangeMe,
+  schemeSurfaceColor,
+  signedInMe,
+  test,
+  useScheme,
+} from './fixtures';
 
 // #49 T2: the shell / login / change-password dual-theme skin. Spec #44
 // chapters 3/4/5.2 acceptance criteria, checked in a real browser via
@@ -11,22 +18,18 @@ const LIGHT = 'light' as const;
 
 type Scheme = typeof DARK | typeof LIGHT;
 
-const SHELL_BG: Record<Scheme, string> = { dark: 'rgb(13,17,23)', light: 'rgb(255,255,255)' };
+const SHELL_BG: Record<Scheme, string> = {
+  dark: schemeSurfaceColor.dark.shell,
+  light: schemeSurfaceColor.light.shell,
+};
 const CONTENT_BG: Record<Scheme, string> = {
-  dark: 'rgb(21,26,35)',
-  light: 'rgb(243,245,249)',
+  dark: schemeSurfaceColor.dark.layout,
+  light: schemeSurfaceColor.light.layout,
 };
 const MENU_SELECTED_BG: Record<Scheme, string> = {
   dark: 'rgb(43,74,203)',
   light: 'rgb(47,84,235)',
 };
-
-/** Persist the given scheme before any app code runs. */
-async function useScheme(page: import('@playwright/test').Page, scheme: Scheme): Promise<void> {
-  await page.addInitScript((next) => {
-    localStorage.setItem('modelgo-color-scheme', next);
-  }, scheme);
-}
 
 /** CSS custom property value resolved on the element. */
 function cssVar(el: import('@playwright/test').Locator, name: string): Promise<string> {
@@ -42,6 +45,21 @@ function norm(value: string): string {
     .replace(/\s+/g, ' ')
     .replace(/,\s+/g, ',')
     .trim();
+}
+
+/**
+ * Canonical rgb(r, g, b) form of any parseable color string: computed styles
+ * serialize hex sources to `rgb(...)`, so raw var() tokens and computed
+ * values only compare equal through the shared parse (see e2e fixtures'
+ * schemeSurfaceColor for the same canonicalization at rest).
+ */
+function parseColorToRgb(value: string): string {
+  const parsed = parseColor(value);
+  if (parsed === null) {
+    throw new Error(`unparseable color: ${value}`);
+  }
+  const { r, g, b, a } = parsed;
+  return a < 1 ? `rgba(${r}, ${g}, ${b}, ${a})` : `rgb(${r}, ${g}, ${b})`;
 }
 
 async function bg(el: import('@playwright/test').Locator): Promise<string> {
@@ -112,35 +130,41 @@ test.describe('shell surfaces (spec §3.1)', () => {
     });
   }
 
-  test('mobile drawer shares the shell face and contains overscroll', async ({
-    page,
-    authMocks,
-  }) => {
-    authMocks.me = signedInMe();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+  for (const scheme of [DARK, LIGHT] as const) {
+    test(`mobile drawer shares the shell face and contains overscroll in ${scheme}`, async ({
+      page,
+      authMocks,
+    }) => {
+      authMocks.me = signedInMe();
+      await useScheme(page, scheme);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/');
 
-    await page.getByRole('button', { name: '打开导航菜单' }).click();
-    const drawer = page.locator('.ant-drawer-open');
-    await expect(drawer).toBeVisible();
+      await page.getByRole('button', { name: '打开导航菜单' }).click();
+      const drawer = page.locator('.ant-drawer-open');
+      await expect(drawer).toBeVisible();
 
-    await expect(bg(page.locator('.shell-drawer div.ant-drawer-content'))).resolves.toBe(
-      SHELL_BG.dark,
-    );
-    await expect(
-      page
-        .locator('.shell-drawer div.ant-drawer-body')
-        .evaluate((el) => getComputedStyle(el).overscrollBehaviorY),
-    ).resolves.toBe('contain');
-    // Drawer header/actions separators ride the chrome hairline variable.
-    const headerBorder = norm(
-      await page
+      await expect(bg(page.locator('.shell-drawer div.ant-drawer-content'))).resolves.toBe(
+        norm(SHELL_BG[scheme]),
+      );
+      await expect(
+        page
+          .locator('.shell-drawer div.ant-drawer-body')
+          .evaluate((el) => getComputedStyle(el).overscrollBehaviorY),
+      ).resolves.toBe('contain');
+      // Drawer header/actions separators ride the chrome hairline variable.
+      // The computed border and the raw var() source serialize differently
+      // (rgb() vs hex/compact rgba), so both sides go through parseColor →
+      // canonical rgb before comparing.
+      const { headerBorder, hairline } = await page
         .locator('.shell-drawer div.ant-drawer-header')
-        .evaluate((el) => getComputedStyle(el).borderBottomColor),
-    );
-    const hairline = await cssVar(page.locator('.shell-drawer div.ant-drawer-header'), '--shell-hairline');
-    expect(headerBorder).toBe(norm(hairline));
-  });
+        .evaluate((el) => ({
+          headerBorder: getComputedStyle(el).borderBottomColor,
+          hairline: getComputedStyle(el).getPropertyValue('--shell-hairline'),
+        }));
+      expect(parseColorToRgb(headerBorder)).toBe(parseColorToRgb(hairline));
+    });
+  }
 });
 
 test.describe('shell menu tokens (spec §3.2b)', () => {
@@ -195,6 +219,46 @@ test.describe('shell menu tokens (spec §3.2b)', () => {
     await page.locator('.ant-dropdown-menu [role="menuitem"]').first().click();
     await toHaveCSSNorm(selected, 'background-color', MENU_SELECTED_BG.dark);
   });
+});
+
+test.describe('language Segmented ink (spec §4.6, #49 T2 AC)', () => {
+  for (const scheme of [DARK, LIGHT] as const) {
+    test(`unselected and selected item text ≥4.5 on their faces in ${scheme}`, async ({
+      page,
+      authMocks,
+    }) => {
+      authMocks.me = signedInMe();
+      await useScheme(page, scheme);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/');
+
+      // §4.6: Segmented ships no custom token or CSS override — antd's
+      // defaults over brandThemeFor must pass. Read the real computed faces
+      // (track bg = colorBgLayout, selected face = colorBgElevated).
+      const track = page.locator('.shell-header .ant-segmented');
+      await expect(track).toBeVisible();
+      const trackBg = await track.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+      // Unselected item ink: labels inherit the root itemColor
+      // (colorTextLabel = 0.65 secondary), measured against the track.
+      const unselected = track.locator(
+        '.ant-segmented-item:not(.ant-segmented-item-selected)',
+      );
+      await expect(unselected).toHaveCount(1);
+      const unselectedColor = await color(unselected);
+      expect(effectiveTextContrast(unselectedColor, trackBg)).toBeGreaterThanOrEqual(4.5);
+
+      // Selected item ink (colorText) on its own elevated face
+      // (10.26 dark / 16.56 light per the §4.6 table).
+      const selected = track.locator('.ant-segmented-item-selected');
+      await expect(selected).toHaveCount(1);
+      const selectedColor = await color(selected);
+      const selectedBg = await selected.evaluate(
+        (el) => getComputedStyle(el).backgroundColor,
+      );
+      expect(effectiveTextContrast(selectedColor, selectedBg)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
 
 test.describe('avatar + focus rings (spec §3.3 / §4.1)', () => {
@@ -392,21 +456,8 @@ test.describe('change-password entries (spec §6.1 row 3)', () => {
       page,
       authMocks,
     }) => {
-      authMocks.me = signedInMe('sysadmin', undefined);
       // Forced-change user lands on /change-password.
-      authMocks.me = {
-        status: 200,
-        body: {
-          user: {
-            id: 1,
-            username: 'sysadmin',
-            role: 'sysadmin',
-            status: 'active',
-            must_change_password: true,
-          },
-          csrf_token: 'e2e-csrf-token',
-        },
-      };
+      authMocks.me = forcedChangeMe();
       await useScheme(page, scheme);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto('/change-password');

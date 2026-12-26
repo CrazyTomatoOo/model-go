@@ -1,9 +1,9 @@
 import {
   createContext,
   useContext,
-  useEffect,
   useMemo,
   useState,
+  useLayoutEffect,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
@@ -80,9 +80,11 @@ export function ColorSchemeProvider({ children }: { children: ReactNode }) {
   // so there is no wrong-scheme flash and no effect-order dependency.
   const [scheme, setScheme] = useState<ColorScheme>(readStoredColorScheme);
 
-  // Sync before paint (useLayoutEffect timing) so the cssVar class and
-  // color-scheme states are correct for the very first frame.
-  useEffect(() => {
+  // Sync before paint (useLayoutEffect runs synchronously after the DOM
+  // mutation, before the browser paints) so the cssVar class and color-scheme
+  // states are correct for the very first frame. The app is client-only CSR
+  // (Vite build, no SSR), so the useLayoutEffect SSR warning never applies.
+  useLayoutEffect(() => {
     syncDocument(scheme);
     // Persist on every scheme change; failures degrade inside the helper.
     writeStoredColorScheme(scheme);

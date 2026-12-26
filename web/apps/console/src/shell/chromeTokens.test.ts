@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chromeInk, chromeInkFor, chromeInkVarsFor, chromeMenuTokensFor } from './chromeTokens';
+import { chromeInkFor, chromeInkVarsFor, chromeMenuTokensFor } from './chromeTokens';
 
 describe('chromeInkFor (spec §3.2a)', () => {
   it('maps the dark shell ink palette', () => {
@@ -21,10 +21,6 @@ describe('chromeInkFor (spec §3.2a)', () => {
       active: 'rgba(15,23,42,0.08)',
       hairline: '#E6EAF2',
     });
-  });
-
-  it('keeps chromeInk as a light alias for compatibility', () => {
-    expect(chromeInk).toEqual(chromeInkFor('light'));
   });
 });
 

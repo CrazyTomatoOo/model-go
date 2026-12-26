@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthProvider } from '../auth/AuthProvider';
 import { ColorSchemeProvider } from '../theme/ColorSchemeProvider';
 import i18n from '../i18n';
+import { stubMatchMedia } from '../test/matchMediaStub';
 import UserMenu from './UserMenu';
 
 function renderUserMenu() {
@@ -21,25 +22,7 @@ function renderUserMenu() {
 
 describe('UserMenu theme toggle', () => {
   // antd's responsive observer requires matchMedia, which jsdom lacks.
-  beforeAll(() => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: (query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }),
-    });
-  });
-
-  afterAll(() => {
-    Object.defineProperty(window, 'matchMedia', { writable: true, value: undefined });
-  });
+  stubMatchMedia();
 
   beforeEach(async () => {
     await i18n.changeLanguage('zh');

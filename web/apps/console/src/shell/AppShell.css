@@ -104,12 +104,12 @@ html[data-color-scheme='light'] .shell-header .shell-brand {
 /* §4.1: visible keyboard focus on chrome buttons — cyan on the dark shell,
    the primary family on light (shell-ink would be near-invisible there). */
 html[data-color-scheme='dark'] .shell-icon-button:focus-visible {
-  outline: 2px solid #2DD4BF;
+  outline: 2px solid #2dd4bf;
   outline-offset: 2px;
 }
 
 html[data-color-scheme='light'] .shell-icon-button:focus-visible {
-  outline: 2px solid #2F54EB;
+  outline: 2px solid #2f54eb;
   outline-offset: 2px;
 }
 
@@ -134,12 +134,12 @@ html[data-color-scheme='light'] .shell-icon-button:focus-visible {
 }
 
 html[data-color-scheme='dark'] .shell-user-button:focus-visible {
-  outline: 2px solid #2DD4BF;
+  outline: 2px solid #2dd4bf;
   outline-offset: 2px;
 }
 
 html[data-color-scheme='light'] .shell-user-button:focus-visible {
-  outline: 2px solid #2F54EB;
+  outline: 2px solid #2f54eb;
   outline-offset: 2px;
 }
 
@@ -155,12 +155,12 @@ html[data-color-scheme='light'] .shell-user-button:focus-visible {
 html[data-color-scheme='dark'] .shell-user-button .shell-avatar,
 .shell-drawer .shell-user-button .shell-avatar {
   background-color: rgba(47, 84, 235, 0.34);
-  color: #D6E0FF;
+  color: #d6e0ff;
 }
 
 html[data-color-scheme='light'] .shell-user-button .shell-avatar {
-  background-color: #EEF2FF;
-  color: #2F54EB;
+  background-color: #eef2ff;
+  color: #2f54eb;
 }
 
 .shell-user-name {

@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<!-- Static pre-paint flagship-dark states (#48): the class enables the antd
+     cssVar chain, data-color-scheme + inline color-scheme keep plain-div
+     surfaces (.login-page, .change-password-page) dark before any JS runs.
+     ColorSchemeProvider rewrites all three per the active scheme after the
+     first render, so light users flip without a light flash either. -->
+<html lang="zh-CN" class="modelgo-css-vars" data-color-scheme="dark" style="color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

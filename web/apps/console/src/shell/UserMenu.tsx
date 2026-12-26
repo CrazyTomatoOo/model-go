@@ -70,13 +70,14 @@ export default function UserMenu() {
           items: [
             {
               // First entry (#48): theme toggle only — no navigation, no
-              // auth side effects, no dialogs.
+              // auth side effects, no dialogs. Sits directly above
+              // change-password (spec #47 decision 3: the single divider
+              // separates the logout entry, no extra one up here).
               key: 'theme-toggle',
               icon: <ThemeIcon />,
               label: t(scheme === 'dark' ? 'shell.theme.toLight' : 'shell.theme.toDark'),
               onClick: toggleTheme,
             },
-            { type: 'divider' },
             {
               key: 'change-password',
               icon: <KeyIcon />,

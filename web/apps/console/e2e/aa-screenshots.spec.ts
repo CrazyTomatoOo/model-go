@@ -1,30 +1,14 @@
-import { expect, signedInMe, test } from './fixtures';
+import os from 'node:os';
+import path from 'node:path';
+
+import { expect, forcedChangeMe, signedInMe, test, useScheme } from './fixtures';
 
 // #51 T4 — 视觉走查证据：每个样本页暗/亮代表截图。产物写到仓库外的临时目录
-// （环境变量 AA_SHOT_DIR，默认 /private/tmp/mg-t4-artifacts），绝不进 git；
-// 源码树不含任何截图二进制。CI 可将该目录作为 artifact 上传供人工走查。
+// （环境变量 AA_SHOT_DIR，默认 <os tmpdir>/aa-shots —— CI 的 ubuntu runner
+// 也可写），绝不进 git；源码树不含任何截图二进制。CI 将该目录作为 artifact
+// 上传供人工走查（见 console-e2e workflow）。
 
-const SHOT_DIR = process.env.AA_SHOT_DIR ?? '/private/tmp/mg-t4-artifacts';
-
-async function useScheme(page: import('@playwright/test').Page, scheme: 'dark' | 'light') {
-  await page.addInitScript((next) => {
-    localStorage.setItem('modelgo-color-scheme', next);
-  }, scheme);
-}
-
-const FORCED_CHANGE_ME = {
-  status: 200,
-  body: {
-    user: {
-      id: 1,
-      username: 'sysadmin',
-      role: 'sysadmin',
-      status: 'active',
-      must_change_password: true,
-    },
-    csrf_token: 'e2e-csrf-token',
-  },
-};
+const SHOT_DIR = process.env.AA_SHOT_DIR ?? path.join(os.tmpdir(), 'aa-shots');
 
 for (const scheme of ['dark', 'light'] as const) {
   test(`screenshots · ${scheme} · all sample pages`, async ({ page, authMocks }) => {
@@ -73,7 +57,7 @@ for (const scheme of ['dark', 'light'] as const) {
     await expect(page.getByRole('dialog')).toBeHidden();
 
     // /change-password standalone (forced-change user) — reuse this context.
-    authMocks.me = FORCED_CHANGE_ME;
+    authMocks.me = forcedChangeMe();
     await page.goto('/change-password');
     await expect(page.locator('.change-password-card')).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/${scheme}-change-password.png`, fullPage: true });

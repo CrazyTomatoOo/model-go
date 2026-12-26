@@ -1,19 +1,27 @@
 import { contrastRatio } from '../src/theme/contrast';
-import { statusDotColors } from '../src/features/overview/statusDotColors';
-import { expect, signedInMe, test } from './fixtures';
+import { GPU_DOT_CSS_VARS, statusDotColors } from '../src/features/overview/statusDotColors';
+import {
+  expect,
+  schemeSurfaceColor,
+  signedInMe,
+  test,
+  useScheme,
+} from './fixtures';
 
 // #50 T3 概览主题视觉：卡片明度阶梯 + 1px 发线、图标 chip 双主题、GPU 状态点
 // 契约色、墨色修正、Tag/按钮/浮层协同。断言只打生产空态 DOM 的用户可观察面
 // （计算样式）；有数据的 GPU 列表与统计小格视觉由组件 props 单测覆盖
 // （GpuStatusCard.test.tsx / ResourceStatsCard.test.tsx）。
 //
-// 对比度阈值全部取自《Console 视觉设计规范》验收表（§6.3b），计算公式复用
-// src/theme/contrast.ts —— 单测与 E2E 同一套数学，不重复实现。
+// 对比度阈值全部取自《Console 视觉设计规范》第 6.3a 节实测核验表（副标题
+// 7.35–7.93、空态标题 11.57 起的实测值），门槛仍是 §1.3/§6.2 的 AA 下限
+// 4.5/4.5（非文字 3.0）—— E2E 的 ≥6.5 / ≥11 是在规范下限之上的工程余量，
+// 计算公式复用 src/theme/contrast.ts —— 单测与 E2E 同一套数学，不重复实现。
 
-const DARK_CARD = 'rgb(29, 36, 50)'; // #1D2432
-const LIGHT_CARD = 'rgb(255, 255, 255)';
-const DARK_LAYOUT = 'rgb(21, 26, 35)'; // #151A23
-const LIGHT_LAYOUT = 'rgb(243, 245, 249)'; // #F3F5F9
+const DARK_CARD = schemeSurfaceColor.dark.card; // #1D2432
+const LIGHT_CARD = schemeSurfaceColor.light.card;
+const DARK_LAYOUT = schemeSurfaceColor.dark.layout; // #151A23
+const LIGHT_LAYOUT = schemeSurfaceColor.light.layout; // #F3F5F9
 const DARK_SECONDARY = 'rgba(255, 255, 255, 0.65)';
 const LIGHT_SECONDARY = 'rgba(0, 0, 0, 0.65)';
 
@@ -72,7 +80,7 @@ test('overview cards layer by lightness steps with hairlines, no shadows or lift
 });
 
 test('the same card contract holds on white cards in the light scheme', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('modelgo-color-scheme', 'light'));
+  await useScheme(page, 'light');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
@@ -105,7 +113,9 @@ test('subtitle and empty-state ink resolve to secondary/primary with AA headroom
   await expect(page.locator('.overview-empty-desc').first()).toHaveCSS('color', DARK_SECONDARY);
 
   // …and the same fix in light, measured against each real backdrop with the
-  // shared contrast math (E2E gate: ≥6.5 text / ≥11 title, §6.3b).
+  // shared contrast math (E2E gate: ≥6.5 text / ≥11 title — engineering
+  // headroom over the §1.3/§6.2 AA floor of 4.5; measured values 7.35–7.93
+  // text / 11.57 title per the spec §6.3a table).
   const darkSubtitle = await page.locator('.overview-header-subtitle').evaluate((el) => ({
     color: getComputedStyle(el).color,
     backdrop: getComputedStyle(document.body).backgroundColor,
@@ -236,10 +246,12 @@ test('GPU dot contract values and card-face contrast hold in both schemes', asyn
   expect(contrastRatio(statusDotColors.online.dark, cardFace)).toBeGreaterThanOrEqual(3);
   expect(contrastRatio(statusDotColors.offline.dark, cardFace)).toBeGreaterThanOrEqual(3.2);
 
-  // §4.16: the dot rules must exist in the served CSS with the lowercase-hex
-  // contract values, and the offline rule must never reference the disabled
-  // gray token nor an error red. Scan the CSSOM (Vite emits .css files, not
-  // inline <style> blocks) via the fetched stylesheet text.
+  // §4.16: the dot rules must exist in the served CSS reading the contract
+  // custom properties (the values themselves are pinned by
+  // statusDotColors.test.ts and injected inline by GpuStatusCard), and the
+  // offline rule must never reference the disabled gray token nor an error
+  // red. Scan the CSSOM (Vite emits .css files, not inline <style> blocks)
+  // via the fetched stylesheet text.
   const css = await page.evaluate(async () => {
     const sheets = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
       .map((link) => (link as HTMLLinkElement).href)
@@ -250,9 +262,9 @@ test('GPU dot contract values and card-face contrast hold in both schemes', asyn
     return texts.join('\n');
   });
   expect(css).toContain('.overview-gpu-dot[data-status=online]');
-  expect(css).toContain('#6ccf8e');
-  expect(css).toContain('#64748b');
-  expect(css).toContain('#389e0d');
+  for (const varName of Object.values(GPU_DOT_CSS_VARS)) {
+    expect(css).toContain(`var(${varName})`);
+  }
   // The offline dot rule must not consume the disabled gray token (the
   // variable appears nowhere in the overview dot rules).
   const dotRules = css
@@ -281,6 +293,7 @@ test('default Tag keeps neutral ink with ≥10 contrast and the shortcut button 
     bg: getComputedStyle(el).backgroundColor,
   }));
   expect(contrastRatio(tagDark.color, tagDark.bg)).toBeGreaterThanOrEqual(10);
+
   // margin-left: auto pins the tag to the button's right edge — computed
   // style resolves `auto` to a pixel value, so assert the rule survived the
   // build (the .overview-shortcut-tag rule with margin-left:auto) and that
@@ -335,6 +348,18 @@ test('default Tag keeps neutral ink with ≥10 contrast and the shortcut button 
   const activeColor = await btn.evaluate((el) => getComputedStyle(el).color);
   expect(contrastRatio(activeColor, btnNormal.bg)).toBeGreaterThanOrEqual(4.5);
   await page.mouse.up();
+
+  // Ticket #50 AC: the ≥10 Tag contract holds in LIGHT too (spec §4.11: the
+  // neutral default Tag reads >15:1 on white). Live toggle at the end so the
+  // dark T1 reads above stay unpolluted by a mid-test theme switch.
+  await page.locator('.ant-layout-header .ant-avatar').click();
+  await page.locator('.ant-dropdown-menu [role="menuitem"]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-color-scheme', 'light');
+  const tagLight = await tag.evaluate((el) => ({
+    color: getComputedStyle(el).color,
+    bg: getComputedStyle(el).backgroundColor,
+  }));
+  expect(contrastRatio(tagLight.color, tagLight.bg)).toBeGreaterThanOrEqual(10);
 });
 
 test('user dropdown gains a hairline edge without double borders on dividers', async ({

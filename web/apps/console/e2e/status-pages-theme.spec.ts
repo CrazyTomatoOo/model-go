@@ -1,4 +1,4 @@
-import { expect, signedInMe, test } from './fixtures';
+import { expect, schemeSurfaceColor, signedInMe, test, useScheme } from './fixtures';
 import { effectiveTextContrast } from '../src/theme/contrast';
 
 // #51 T4: the last edge surfaces — 403 / 404 Result pages and the fullscreen
@@ -6,15 +6,8 @@ import { effectiveTextContrast } from '../src/theme/contrast';
 // 4-5). Computed-style assertions only; contrast math reuses
 // src/theme/contrast.ts (same numbers as unit tests and the AA suite).
 
-const DARK_LAYOUT = 'rgb(21, 26, 35)'; // #151A23 = dark colorBgLayout
-const LIGHT_LAYOUT = 'rgb(243, 245, 249)'; // #F3F5F9 = light colorBgLayout
-
-/** Persist the given scheme before any app code runs. */
-async function useScheme(page: import('@playwright/test').Page, scheme: 'dark' | 'light') {
-  await page.addInitScript((next) => {
-    localStorage.setItem('modelgo-color-scheme', next);
-  }, scheme);
-}
+const DARK_LAYOUT = schemeSurfaceColor.dark.layout; // #151A23 = dark colorBgLayout
+const LIGHT_LAYOUT = schemeSurfaceColor.light.layout; // #F3F5F9 = light colorBgLayout
 
 /** Body + wrapper computed background in one probe. */
 async function pageCanvas(page: import('@playwright/test').Page) {

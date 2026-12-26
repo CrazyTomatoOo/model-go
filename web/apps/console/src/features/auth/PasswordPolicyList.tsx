@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import './PasswordPolicyList.css';
+
 const POLICY_ITEMS = ['lengthClasses', 'exclusions', 'history'] as const;
 
 /**

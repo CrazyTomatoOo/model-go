@@ -2,23 +2,12 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import i18n from '../../i18n';
+import { stubMatchMedia } from '../../test/matchMediaStub';
 import type { OverviewSnapshot } from './api';
 import ResourceStatsCard from './ResourceStatsCard';
 
 // jsdom does not implement matchMedia; antd's responsive observer needs it.
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => undefined,
-    removeListener: () => undefined,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-    dispatchEvent: () => false,
-  }),
-});
+stubMatchMedia();
 
 const SNAPSHOT: OverviewSnapshot = {
   gpus: [],

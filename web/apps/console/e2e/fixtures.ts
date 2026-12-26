@@ -1,6 +1,8 @@
 import { test as base, expect } from '@playwright/test';
 import type { Page, Route } from '@playwright/test';
 
+import { COLOR_SCHEME_STORAGE_KEY } from '../src/theme/colorScheme';
+
 /**
  * Shared E2E harness for the console (#33, spec #32 Testing Decisions):
  * every test runs against the production build served by `vite preview`
@@ -24,6 +26,9 @@ export type AuthReply = {
  */
 export type AuthMocks = Partial<Record<'me' | 'login' | 'password' | 'logout', AuthReply>>;
 
+/** The two color schemes the theme suite sweeps. */
+export type Scheme = 'dark' | 'light';
+
 /**
  * A signed-in /auth/me response for an active user (no forced password
  * change). Pass displayName to exercise the shell avatar's display_name
@@ -40,6 +45,27 @@ export function signedInMe(username = 'sysadmin', displayName?: string): AuthRep
         role: 'sysadmin',
         status: 'active',
         must_change_password: false,
+      },
+      csrf_token: 'e2e-csrf-token',
+    },
+  };
+}
+
+/**
+ * A signed-in /auth/me response for a user flagged `must_change_password`:
+ * the route guard lands them on /change-password. One source for the three
+ * specs that exercise the forced-change surface.
+ */
+export function forcedChangeMe(username = 'sysadmin'): AuthReply {
+  return {
+    status: 200,
+    body: {
+      user: {
+        id: 1,
+        username,
+        role: 'sysadmin',
+        status: 'active',
+        must_change_password: true,
       },
       csrf_token: 'e2e-csrf-token',
     },
@@ -96,6 +122,42 @@ export async function mockAuthApi(page: Page, mocks: AuthMocks): Promise<void> {
       };
     return fulfillReply(route, reply);
   });
+}
+
+/**
+ * Computed surface colors per scheme, canonicalized to the browser's
+ * `rgb(r, g, b)` serialization (spaces after commas). The theme specs
+ * assert against these instead of re-declaring constant maps.
+ */
+export const schemeSurfaceColor: Record<Scheme, Record<string, string>> = {
+  dark: {
+    shell: 'rgb(13, 17, 23)', // #0D1117 colorBgBase
+    layout: 'rgb(21, 26, 35)', // #151A23 colorBgLayout
+    card: 'rgb(29, 36, 50)', // #1D2432 colorBgContainer
+    elevated: 'rgb(37, 46, 64)', // #252E40 colorBgElevated
+  },
+  light: {
+    shell: 'rgb(255, 255, 255)', // #FFFFFF colorBgBase
+    layout: 'rgb(243, 245, 249)', // #F3F5F9 colorBgLayout
+    card: 'rgb(255, 255, 255)', // colorBgContainer
+    elevated: 'rgb(255, 255, 255)', // colorBgElevated
+  },
+};
+
+/**
+ * Persist the given color scheme before any app code runs: registers an init
+ * script that writes the storage key on the next navigation. Call it BEFORE
+ * page.goto — the script does nothing on the current document. Both the key
+ * and the value travel as arguments: the script body is serialized to the
+ * browser, so page-side closures over Node imports don't exist there.
+ */
+export async function useScheme(page: Page, scheme: Scheme): Promise<void> {
+  await page.addInitScript(
+    ({ key, next }) => {
+      localStorage.setItem(key, next);
+    },
+    { key: COLOR_SCHEME_STORAGE_KEY, next: scheme },
+  );
 }
 
 type ConsoleFixtures = {

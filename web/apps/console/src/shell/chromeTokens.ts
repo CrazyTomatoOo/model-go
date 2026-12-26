@@ -100,9 +100,3 @@ export function chromeMenuTokensFor(
     itemBorderRadius: 6,
   };
 }
-
-/** Light-scheme aliases kept for backward compatibility with old imports. */
-export const chromeInk: ChromeInk = chromeInkFor('light');
-export const chromeInkVars: Record<string, string> = chromeInkVarsFor('light');
-export const chromeMenuTokens: NonNullable<ThemeConfig['components']>['Menu'] =
-  chromeMenuTokensFor('light');

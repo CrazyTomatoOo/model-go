@@ -107,22 +107,24 @@ html[data-color-scheme='light'] .overview-card-icon {
 
 /* Status dots (§2.6b): values arrive via inline custom properties injected
    by GpuStatusCard from statusDotColors.ts (dark online #6ccf8e, light
-   online #389e0d, offline #64748b in both schemes). Offline must never use
-   --ant-color-text-disabled (~2:1 on the dark card) nor an error red. */
+   online #389e0d, offline #64748b in both schemes) — no fallback literals:
+   the contract table is the single source and the component always sets the
+   variables. Offline must never use --ant-color-text-disabled (~2:1 on the
+   dark card) nor an error red. */
 .overview-gpu-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--overview-dot-offline, #64748b);
+  background: var(--overview-dot-offline);
 }
 
 .overview-gpu-dot[data-status='online'] {
-  background: var(--overview-dot-online-dark, #6ccf8e);
+  background: var(--overview-dot-online-dark);
 }
 
 html[data-color-scheme='light'] .overview-gpu-dot[data-status='online'] {
-  background: var(--overview-dot-online-light, #389e0d);
+  background: var(--overview-dot-online-light);
 }
 
 /* The name stays primary ink even next to an offline dot — offline is a
@@ -209,7 +211,7 @@ html[data-color-scheme='light'] .overview-gpu-dot[data-status='online'] {
 
 /* Placeholder dash only (WCAG inactive-content exemption, §4.13). */
 .overview-stats-tile-value-empty {
-  color: var(--ant-color-text-disabled, rgba(0, 0, 0, 0.25));
+  color: var(--ant-color-text-disabled);
 }
 
 .overview-stats-tile-label {

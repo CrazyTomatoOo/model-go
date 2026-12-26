@@ -22,6 +22,7 @@ const loginCss = cssOf('../pages/LoginPage.css');
 const changePwCss = cssOf('../pages/ChangePasswordPage.css');
 const globalCss = cssOf('../styles/global.css');
 const modalCss = cssOf('../features/auth/ChangePasswordModal.css');
+const policyListCss = cssOf('../features/auth/PasswordPolicyList.css');
 
 /** All whitespace collapsed, so rule lookups survive formatting changes. */
 function flat(css: string): string {
@@ -105,10 +106,10 @@ describe('shell avatar mapping (spec §3.3)', () => {
     // Base rule keeps the geometry; the per-scheme rules carry the colors.
     expect(flatCss).toContain('html[data-color-scheme=\'dark\'] .shell-user-button .shell-avatar');
     expect(flatCss).toContain('background-color: rgba(47, 84, 235, 0.34)');
-    expect(flatCss).toContain('color: #D6E0FF');
+    expect(flatCss).toContain('color: #d6e0ff');
     expect(flatCss).toContain('html[data-color-scheme=\'light\'] .shell-user-button .shell-avatar');
-    expect(flatCss).toContain('background-color: #EEF2FF');
-    expect(flatCss).toContain('color: #2F54EB');
+    expect(flatCss).toContain('background-color: #eef2ff');
+    expect(flatCss).toContain('color: #2f54eb');
     // The old single-surface rule is gone (no avatar colored with shell ink).
     for (const rule of rulesFor(shellCss, '.shell-avatar')) {
       expect(rule).not.toMatch(/background-color:\s*var\(--shell-ink\)/);
@@ -125,7 +126,7 @@ describe('shell focus-visible outlines (spec §4.1 a11y row, ticket #49)', () =>
       /html\[data-color-scheme='dark'\][^{]*\.shell-(icon|user)-button:focus-visible[^{]*\{[^}]*\}/g,
     );
     expect(darkOutline).not.toBeNull();
-    expect(flatCss).toContain('outline: 2px solid #2DD4BF');
+    expect(flatCss).toContain('outline: 2px solid #2dd4bf');
     // Light scheme outline comes from the primary family, not shell-ink.
     const lightOutline = flatCss.match(
       /html\[data-color-scheme='light'\][^{]*\.shell-(icon|user)-button:focus-visible[^{]*\{[^}]*outline[^}]*\}/g,
@@ -276,10 +277,15 @@ describe('form error explainer AA fix (spec §4.8)', () => {
   });
 
   it('pins the password policy list to colorTextSecondary', () => {
-    const flatModal = flat(modalCss);
-    expect(flatModal).toMatch(
+    // The rule lives in the shared component's colocated stylesheet (#49
+    // review fix): both the modal and the page import it via the component.
+    const flatPolicy = flat(policyListCss);
+    expect(flatPolicy).toMatch(
       /\.password-policy-list[^{]*\{[^}]*color:\s*var\(--ant-color-text-secondary\)/,
     );
+    // Neither surface stylesheet keeps its own copy anymore.
+    expect(code(modalCss)).not.toContain('.password-policy-list');
+    expect(code(changePwCss)).not.toContain('.password-policy-list');
   });
 });
 

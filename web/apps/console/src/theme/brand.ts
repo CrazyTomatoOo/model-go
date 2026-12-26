@@ -95,6 +95,3 @@ export function brandThemeFor(scheme: ColorScheme): ThemeConfig {
     },
   };
 }
-
-/** Light-theme alias kept for backward compatibility with existing imports. */
-export const brandTheme: ThemeConfig = brandThemeFor('light');

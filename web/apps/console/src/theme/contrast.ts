@@ -17,10 +17,6 @@ export type RgbaColor = {
   a: number;
 };
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
-
 /** Parses `#rgb`/`#rrggbb`/`#rrggbbaa` hex (with or without the hash). */
 function parseHex(input: string): RgbaColor | null {
   const hex = input.startsWith('#') ? input.slice(1) : input;
@@ -182,10 +178,4 @@ export function effectiveTextContrast(
   }
   const opaque = fg.a >= 1 ? fg : compositeOver(fg, bg);
   return contrastRatio(opaque, bg);
-}
-
-/** Formats a parsed color as `rgb(r, g, b)` with rounded bytes (a=1 only). */
-export function toRgbString(color: RgbaColor): string {
-  const clampByte = (c: number) => Math.round(clamp(c, 0, 255));
-  return `rgb(${clampByte(color.r)}, ${clampByte(color.g)}, ${clampByte(color.b)})`;
 }

@@ -1,4 +1,5 @@
-import { expect, signedInMe, test } from './fixtures';
+import { COLOR_SCHEME_STORAGE_KEY } from '../src/theme/colorScheme';
+import { expect, signedInMe, test, useScheme } from './fixtures';
 
 // #48 T1 双主题底座：旗舰暗色默认、用户菜单切换入口、持久化与降级、
 // <html> 四项同步状态与 meta theme-color。断言只打用户可观察面：
@@ -66,7 +67,9 @@ test('user menu first item toggles dark to light with full state sync', async ({
     inlineColorScheme: 'light',
     metaThemeColor: LIGHT_SHELL_BG,
   });
-  expect(await page.evaluate(() => localStorage.getItem('modelgo-color-scheme'))).toBe('light');
+  expect(await page.evaluate((key) => localStorage.getItem(key), COLOR_SCHEME_STORAGE_KEY)).toBe(
+    'light',
+  );
 
   // The menu collapsed after the click; reopening shows the mirrored label.
   await avatar.click();
@@ -101,13 +104,13 @@ test('the light choice persists across a reload and toggles back to dark', async
   state = await readHtmlState(page);
   expect(state.dataScheme).toBe('dark');
   expect(state.metaThemeColor).toBe(DARK_SHELL_BG);
-  expect(await page.evaluate(() => localStorage.getItem('modelgo-color-scheme'))).toBe('dark');
+  expect(await page.evaluate((key) => localStorage.getItem(key), COLOR_SCHEME_STORAGE_KEY)).toBe(
+    'dark',
+  );
 });
 
 test('a persisted light scheme renders the logged-out login page in light', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('modelgo-color-scheme', 'light');
-  });
+  await useScheme(page, 'light');
   await page.goto('/login');
 
   const state = await readHtmlState(page);
@@ -120,9 +123,9 @@ test('a persisted light scheme renders the logged-out login page in light', asyn
 });
 
 test('an illegal stored scheme falls back to flagship dark', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('modelgo-color-scheme', 'synthwave');
-  });
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, 'synthwave');
+  }, COLOR_SCHEME_STORAGE_KEY);
   await page.goto('/login');
 
   const state = await readHtmlState(page);
@@ -134,7 +137,10 @@ test('an illegal stored scheme falls back to flagship dark', async ({ page }) =>
   expect(cardBg).toBe('rgb(29, 36, 50)');
 });
 
-test('a stubbed throwing localStorage still renders and can toggle', async ({ page }) => {
+test('a stubbed throwing localStorage still renders and can toggle', async ({
+  page,
+  authMocks,
+}) => {
   // Storage that throws on every access (privacy mode / sandboxed iframe).
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
@@ -164,6 +170,28 @@ test('a stubbed throwing localStorage still renders and can toggle', async ({ pa
   // Renders normally in the dark default.
   await expect(page.getByRole('button', { name: '登 录' })).toBeVisible();
   expect((await readHtmlState(page)).dataScheme).toBe('dark');
+
+  // The toggle entry lives in the signed-in user menu: sign in through the
+  // stubbed login endpoint, then flip the theme in-session. The write
+  // degrades to in-memory state (the provider's documented contract) while
+  // the <html> states still follow.
+  authMocks.me = signedInMe();
+  authMocks.login = { status: 200, body: signedInMe().body };
+  await page.getByLabel('用户名').fill('sysadmin');
+  await page.getByLabel('密码').fill('pass-not-checked');
+  await page.getByRole('button', { name: '登 录' }).click();
+  await expect(page.locator('.ant-layout-header')).toBeVisible();
+
+  await page.locator('.ant-layout-header .ant-avatar').click();
+  await page.locator('.ant-dropdown-menu [role="menuitem"]').first().click();
+
+  const state = await readHtmlState(page);
+  expect(state.dataScheme).toBe('light');
+  expect(state.inlineColorScheme).toBe('light');
+  expect(state.metaThemeColor).toBe(LIGHT_SHELL_BG);
+  // The menu collapsed and the app kept working — no crash from the throwing
+  // persist path (in-memory degrade).
+  await expect(page.getByRole('menuitem', { name: '控制台' })).toBeVisible();
 });
 
 test('the toggle label follows the interface language switch', async ({ page, authMocks }) => {

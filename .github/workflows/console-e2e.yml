@@ -55,9 +55,23 @@ jobs:
       # playwright.config.ts webServer builds the app and serves the dist on
       # http://127.0.0.1:4173 via vite preview (no /api proxy); running all
       # specs is a single command, sibling tickets add specs transparently.
+      # AA_SHOT_DIR: aa-screenshots.spec.ts (#51) writes its walkthrough PNGs
+      # here instead of the OS default so the upload below knows the path.
       - name: Run E2E
         working-directory: web
+        env:
+          AA_SHOT_DIR: ${{ runner.temp }}/aa-shots
         run: pnpm --filter console exec playwright test
+
+      # #51: the AA walkthrough screenshots (dark/light sample pages) for
+      # human review — uploaded on every run, not only on failure.
+      - name: Upload AA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aa-screenshots
+          path: ${{ runner.temp }}/aa-shots/
+          retention-days: 14
 
       # Keep a preview of the same dist alive for Lighthouse. (lhci's own
       # static server is not used: with staticDistDir it rewrites url ports to
