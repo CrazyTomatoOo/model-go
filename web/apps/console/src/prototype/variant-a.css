@@ -167,3 +167,8 @@ html[data-prototype-variant='A'] .overview-gpu-driver,
 html[data-prototype-variant='A'] .overview-gpu-summary {
   font-variant-numeric: tabular-nums;
 }
+
+/* WCAG AA: body/subtitle text floor is colorTextSecondary (never tertiary). */
+html[data-prototype-variant='A'] .overview-header-subtitle.ant-typography {
+  color: var(--ant-color-text-secondary);
+}

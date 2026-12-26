@@ -32,6 +32,8 @@ export const prototypeVariants: PrototypeVariant[] = [
       colorBgLayout: '#151A23',
       colorBgContainer: '#1D2432',
       colorBgElevated: '#252E40',
+      colorLinkHover: '#2DD4BF',
+      colorLinkActive: '#5EEAD4',
       ...darkBorders,
     },
     lightToken: {
