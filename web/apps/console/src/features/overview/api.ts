@@ -34,8 +34,20 @@ export type OverviewSnapshot = {
  * states. Replace with a real apiFetch('/api/v1/…') call when the endpoint
  * lands; the UI already handles both branches.
  */
+const PROTOTYPE_DEMO_SNAPSHOT: OverviewSnapshot = {
+  gpus: [
+    { id: 'gpu-0', name: 'NVIDIA H800 · node-01', status: 'online', driverVersion: '550.90.07' },
+    { id: 'gpu-1', name: 'NVIDIA H800 · node-02', status: 'online', driverVersion: '550.90.07' },
+    { id: 'gpu-2', name: 'NVIDIA A800 · node-03', status: 'offline', driverVersion: '535.129.03' },
+  ],
+  resources: { models: 128, datasets: 46, trainingJobs: 17 },
+};
+
 export async function fetchOverviewSnapshot(): Promise<OverviewSnapshot | null> {
-  return null;
+  if (new URLSearchParams(window.location.search).get('empty') === '1') {
+    return null;
+  }
+  return PROTOTYPE_DEMO_SNAPSHOT;
 }
 
 /**

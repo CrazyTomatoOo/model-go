@@ -2,13 +2,6 @@ import { useCallback, useEffect, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
 import { prototypeVariants, resolveVariant } from './variants';
 
-/**
- * Fixed bottom-center pill for cycling the prototype variants (buttons or
- * ←/→, with wraparound). Deliberately styled off-brand (magenta border,
- * monospace, PROTOTYPE tag) so it never reads as part of the design under
- * evaluation. Dev-only: hidden in production builds.
- */
-
 const pillStyle: CSSProperties = {
   position: 'fixed',
   bottom: 16,
@@ -55,6 +48,17 @@ const arrowStyle: CSSProperties = {
   cursor: 'pointer',
 };
 
+const schemeButtonStyle: CSSProperties = {
+  padding: '1px 8px',
+  border: '1px solid #FF2E9A',
+  borderRadius: 999,
+  background: 'transparent',
+  color: '#FF8FC7',
+  font: 'inherit',
+  fontSize: 12,
+  cursor: 'pointer',
+};
+
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -66,6 +70,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export default function PrototypeSwitcher() {
   const [searchParams, setSearchParams] = useSearchParams();
   const current = resolveVariant(searchParams.get('variant'));
+  const scheme = searchParams.get('scheme') === 'light' ? 'light' : 'dark';
 
   const cycle = useCallback(
     (dir: 1 | -1) => {
@@ -109,11 +114,28 @@ export default function PrototypeSwitcher() {
       <button type="button" style={arrowStyle} aria-label="Previous variant" onClick={() => cycle(-1)}>
         ←
       </button>
-      <span aria-live="polite">
+      <span aria-live="polite" title={current.summary}>
         {current.key} · {current.name}
       </span>
       <button type="button" style={arrowStyle} aria-label="Next variant" onClick={() => cycle(1)}>
         →
+      </button>
+      <button
+        type="button"
+        style={schemeButtonStyle}
+        aria-label="Toggle color scheme"
+        onClick={() =>
+          setSearchParams(
+            (prev) => {
+              const params = new URLSearchParams(prev);
+              params.set('scheme', scheme === 'dark' ? 'light' : 'dark');
+              return params;
+            },
+            { replace: true },
+          )
+        }
+      >
+        {scheme === 'dark' ? '暗色 → 切亮色' : '亮色 → 切暗色'}
       </button>
     </div>
   );

@@ -1,59 +1,93 @@
 import type { ThemeConfig } from 'antd';
 
 /**
- * Dark-flagship prototype variants (#42/#43): three structurally different
- * separation strategies over the same brand seeds. Token overrides stay at
- * seed level (colorBgBase / colorInfo / colorLink / borderRadius) — the dark
- * map tokens always come from antd's darkAlgorithm. Each variant's surface
- * language lives in its scoped CSS file.
+ * Three dual-theme candidates for #44, switchable with ?variant=A|B|C and ?scheme=dark|light.
+ * A: neutral dark chrome, pure luminance tiers, gradient-text signature, solid indigo selection.
+ * B: indigo brand-frame chrome (keeps chromeInk), cyan-bar signature, white-wash selection.
+ * C: recessed dark canvas with floating elevated cards, ambient-glow signature, cyan-bar selection.
  */
+
+const darkBorders = {
+  colorBorderSecondary: 'rgba(148,163,184,0.12)',
+  colorBorder: 'rgba(148,163,184,0.22)',
+};
+
 export interface PrototypeVariant {
   key: 'A' | 'B' | 'C';
   name: string;
-  scheme: 'dark';
-  tokenOverrides: ThemeConfig['token'];
-  cssFile: string;
+  summary: string;
+  darkToken: ThemeConfig['token'];
+  lightToken: ThemeConfig['token'];
+  darkComponents?: ThemeConfig['components'];
+  lightComponents?: ThemeConfig['components'];
 }
 
 export const prototypeVariants: PrototypeVariant[] = [
   {
     key: 'A',
-    name: '层级',
-    scheme: 'dark',
-    // Luminance tiers: shell #0D1117 / content #151A23 / card #1D2432, all
-    // carried by the CSS file; the seed sets the base the algorithm builds on.
-    tokenOverrides: {
+    name: '暗壳明度',
+    summary: '壳层最暗纯明度阶梯 + 渐变字签名 + 靛蓝实心选中',
+    darkToken: {
       colorBgBase: '#0D1117',
-      colorInfo: '#13C2C2',
-      colorLink: '#13C2C2',
+      colorBgLayout: '#151A23',
+      colorBgContainer: '#1D2432',
+      colorBgElevated: '#252E40',
+      ...darkBorders,
     },
-    cssFile: 'variant-a.css',
+    lightToken: {
+      colorBgLayout: '#F3F5F9',
+      colorBgContainer: '#FFFFFF',
+      colorBgElevated: '#FFFFFF',
+      colorBorderSecondary: '#E6EAF2',
+      colorBorder: '#D5DCE8',
+    },
+    darkComponents: {
+      Input: { colorBgContainer: '#151A23' },
+    },
   },
   {
     key: 'B',
-    name: '光环',
-    scheme: 'dark',
-    // Cyan glow tech: slightly darker tiers, cyan-forward seeds, softer radius.
-    tokenOverrides: {
-      colorBgBase: '#0A0E14',
-      colorInfo: '#13C2C2',
-      colorLink: '#13C2C2',
-      borderRadius: 8,
+    name: '品牌框',
+    summary: '保留靛蓝品牌壳层与 chromeInk + 青色光条签名 + 白雾选中',
+    darkToken: {
+      colorBgBase: '#0D1117',
+      colorBgLayout: '#0D1117',
+      colorBgContainer: '#18202E',
+      colorBgElevated: '#232C3D',
+      ...darkBorders,
     },
-    cssFile: 'variant-b.css',
+    lightToken: {
+      colorBgLayout: '#F3F5F9',
+      colorBgContainer: '#FFFFFF',
+      colorBgElevated: '#FFFFFF',
+      colorBorderSecondary: '#E6EAF2',
+      colorBorder: '#D5DCE8',
+    },
+    darkComponents: {
+      Input: { colorBgContainer: '#101621' },
+    },
   },
   {
     key: 'C',
-    name: '品牌框',
-    scheme: 'dark',
-    // Brand frame: indigo chrome stays (CSS), neutral dark content, cyan data
-    // accents inside the content area.
-    tokenOverrides: {
-      colorBgBase: '#0D1117',
-      colorInfo: '#13C2C2',
-      colorLink: '#13C2C2',
+    name: '工作井浮层',
+    summary: '内容画布最暗下沉 + 卡片浮起轻投影 + 光晕签名 + 动能色选中条',
+    darkToken: {
+      colorBgBase: '#0B0F16',
+      colorBgLayout: '#0B0F16',
+      colorBgContainer: '#1A2230',
+      colorBgElevated: '#232D3F',
+      ...darkBorders,
     },
-    cssFile: 'variant-c.css',
+    lightToken: {
+      colorBgLayout: '#EDF0F6',
+      colorBgContainer: '#FFFFFF',
+      colorBgElevated: '#FFFFFF',
+      colorBorderSecondary: 'rgba(15,23,42,0.08)',
+      colorBorder: 'rgba(15,23,42,0.14)',
+    },
+    darkComponents: {
+      Input: { colorBgContainer: '#131A25' },
+    },
   },
 ];
 

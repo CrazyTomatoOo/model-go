@@ -1,94 +1,169 @@
-/* Variant A「层级」— luminance tiers (Grafana baseline). Separation comes
-   purely from luminance steps (shell #0D1117 / content #151A23 / card
-   #1D2432) plus 1px rgba(148,163,184,0.12) hairlines. Shadows near-zero.
-   Indigo fills for primary/selected; cyan (#13C2C2) only for links, focus,
-   and data accents. Signature: one indigo→cyan gradient on the wordmarks. */
+/* Variant A「暗壳明度」— pure luminance tiers (shell < content < card), 1px
+   hairlines, zero decorative workspace effects. Signature: indigo->cyan
+   gradient text on the shell brand and login brand title. */
 
 html[data-prototype-variant='A'] {
   color-scheme: dark;
 }
-
-/* Content tier: body shows through the (transparent) antd Layout. */
-html[data-prototype-variant='A'] body {
-  background-color: #151A23;
+html[data-prototype-variant='A'][data-color-scheme='light'] {
+  color-scheme: light;
 }
 
-/* Shell tier: chrome drops from indigo to the darkest tier. The chrome ink
-   vars are injected inline by AppShell, so they need !important to win. */
-html[data-prototype-variant='A'] .ant-layout-header.shell-chrome,
-html[data-prototype-variant='A'] .ant-layout-sider.shell-chrome,
-html[data-prototype-variant='A'] .shell-drawer div.ant-drawer-content {
+html[data-prototype-variant='A'] .ant-layout {
+  background: var(--ant-color-bg-layout);
+}
+
+/* ---- Dark ---- */
+html[data-prototype-variant='A'][data-color-scheme='dark'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='A'][data-color-scheme='dark'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-drawer div.ant-drawer-content {
   background-color: #0D1117;
 }
 
-html[data-prototype-variant='A'] .shell-chrome {
-  --shell-ink: rgba(230, 237, 243, 0.92) !important;
-  --shell-ink-dim: rgba(230, 237, 243, 0.65) !important;
-  --shell-ink-hover: rgba(148, 163, 184, 0.14) !important;
-  --shell-ink-active: rgba(148, 163, 184, 0.2) !important;
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-chrome {
+  --shell-ink: rgba(230, 237, 243, 0.94) !important;
+  --shell-ink-dim: rgba(230, 237, 243, 0.68) !important;
+  --shell-ink-hover: rgba(148, 163, 184, 0.12) !important;
+  --shell-ink-active: rgba(148, 163, 184, 0.18) !important;
   --shell-hairline: rgba(148, 163, 184, 0.12) !important;
 }
 
-/* Hairline separation: sider right edge (menu border), header bottom edge. */
-html[data-prototype-variant='A'] .ant-layout-header.shell-chrome {
+html[data-prototype-variant='A'][data-color-scheme='dark'] .ant-layout-header.shell-chrome {
   border-bottom: 1px solid rgba(148, 163, 184, 0.12);
 }
 
-/* Menu on the dark shell: indigo fill for the selected item. */
-html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item {
-  color: rgba(230, 237, 243, 0.65);
+html[data-prototype-variant='A'][data-color-scheme='dark'] .ant-layout-sider.shell-chrome {
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
 }
 
-html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
-  color: rgba(230, 237, 243, 0.92);
-  background: rgba(148, 163, 184, 0.14);
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-chrome ul.ant-menu-inline {
+  border-inline-end: none;
 }
 
-html[data-prototype-variant='A'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(230, 237, 243, 0.68);
+}
+
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: rgba(230, 237, 243, 0.95);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
   color: #FFFFFF;
   background: #2F54EB;
 }
 
-/* Signature moment: the ONE gradient in the variant — indigo→cyan wordmark. */
-html[data-prototype-variant='A'] .shell-header .shell-brand,
-html[data-prototype-variant='A'] .login-brand .login-brand-title {
-  background: linear-gradient(90deg, #85A5FF 0%, #13C2C2 100%);
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-user-button .shell-avatar {
+  background-color: rgba(47, 84, 235, 0.34);
+  color: #D6E0FF;
+}
+
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-header .shell-brand,
+html[data-prototype-variant='A'][data-color-scheme='dark'] .login-brand .login-brand-title {
+  background: linear-gradient(90deg, #8FA8FF 0%, #2DD4BF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
-/* Cards: top tier, hairline border, near-zero shadow. */
-html[data-prototype-variant='A'] .overview-card.ant-card,
-html[data-prototype-variant='A'] .login-card {
-  background: #1D2432;
+html[data-prototype-variant='A'][data-color-scheme='dark'] .login-card {
   border: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-/* Login page sits on the shell tier so the card reads as the top step. */
-html[data-prototype-variant='A'] .login-page {
-  background: #0D1117;
+html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-card.ant-card {
+  border-color: rgba(148, 163, 184, 0.12);
+  box-shadow: none;
 }
 
-/* Overview accents: card icon chips and stat icons go cyan. */
-html[data-prototype-variant='A'] .overview-card .overview-card-icon,
-html[data-prototype-variant='A'] .overview-stats-tile .overview-stats-tile-icon {
-  color: #13C2C2;
+html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-card .overview-card-icon,
+html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-stats-tile .overview-stats-tile-icon {
+  color: #2DD4BF;
   background: rgba(19, 194, 194, 0.12);
 }
 
-/* Status palette, bright step for dark: success / error / warning. */
-html[data-prototype-variant='A'] .overview-gpu-dot[data-status='online'] {
+html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-gpu-dot[data-status='online'] {
   background: #6CCF8E;
 }
-
-html[data-prototype-variant='A'] .overview-gpu-dot[data-status='offline'] {
+html[data-prototype-variant='A'][data-color-scheme='dark'] .overview-gpu-dot[data-status='offline'] {
   background: #FF5286;
 }
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-icon-button:focus-visible,
+html[data-prototype-variant='A'][data-color-scheme='dark'] .shell-user-button:focus-visible {
+  outline-color: #2DD4BF;
+}
 
-/* Cyan focus rings on interactive chrome. */
-html[data-prototype-variant='A'] .shell-icon-button:focus-visible,
-html[data-prototype-variant='A'] .shell-user-button:focus-visible {
-  outline-color: #13C2C2;
+/* ---- Light baseline: neutral chrome maps to white surface + dark ink ---- */
+html[data-prototype-variant='A'][data-color-scheme='light'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='A'][data-color-scheme='light'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-drawer div.ant-drawer-content {
+  background-color: #FFFFFF;
+}
+
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-chrome {
+  --shell-ink: rgba(15, 23, 42, 0.88) !important;
+  --shell-ink-dim: rgba(15, 23, 42, 0.65) !important;
+  --shell-ink-hover: rgba(15, 23, 42, 0.05) !important;
+  --shell-ink-active: rgba(15, 23, 42, 0.08) !important;
+  --shell-hairline: #E6EAF2 !important;
+}
+
+html[data-prototype-variant='A'][data-color-scheme='light'] .ant-layout-header.shell-chrome {
+  border-bottom: 1px solid #E6EAF2;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .ant-layout-sider.shell-chrome {
+  border-right: 1px solid #E6EAF2;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-chrome ul.ant-menu-inline {
+  border-inline-end: none;
+}
+
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(15, 23, 42, 0.65);
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.05);
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  color: #FFFFFF;
+  background: #2F54EB;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-user-button .shell-avatar {
+  background-color: #EEF2FF;
+  color: #2F54EB;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .shell-header .shell-brand,
+html[data-prototype-variant='A'][data-color-scheme='light'] .login-brand .login-brand-title {
+  background: linear-gradient(90deg, #2F54EB 0%, #0E7C86 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .login-card {
+  border: 1px solid #E6EAF2;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .overview-card.ant-card {
+  box-shadow: none;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .overview-card .overview-card-icon {
+  color: #0B7A72;
+  background: rgba(13, 148, 136, 0.10);
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .overview-gpu-dot[data-status='online'] {
+  background: #389E0D;
+}
+html[data-prototype-variant='A'][data-color-scheme='light'] .overview-gpu-dot[data-status='offline'] {
+  background: #CF1322;
+}
+
+/* Numeric alignment */
+html[data-prototype-variant='A'] .overview-stats-tile-value,
+html[data-prototype-variant='A'] .overview-gpu-driver,
+html[data-prototype-variant='A'] .overview-gpu-summary {
+  font-variant-numeric: tabular-nums;
 }

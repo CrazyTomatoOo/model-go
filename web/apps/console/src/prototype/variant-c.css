@@ -1,78 +1,143 @@
-/* Variant C「品牌框」— brand frame. The shell stays a brand-colored frame,
-   dark-adapted: deep indigo gradient sider + solid #10239E header with the
-   existing white chrome ink (chromeInkVars already on the elements, so no
-   --shell-ink-* overrides here). The content area goes dark neutral and the
-   separation is the color contrast between frame and content, plus one
-   hairline. Cyan appears inside the content for data accents. Signature:
-   cyan-underlined wordmark on the brand frame. */
+/* Variant C「工作井浮层」— content canvas is the darkest well, chrome rail sits
+   one step up, cards float at the top tier with a soft ambient shadow. Signature:
+   ONE soft indigo/cyan radial light halo anchored at the brand area (header brand
+   and login page). Cyan energy accent appears on selected menu bar in workspace —
+   boundary test for 动能色 scope. */
 
-html[data-prototype-variant='C'] {
+html[data-prototype-variant='C'][data-color-scheme='dark'] {
   color-scheme: dark;
 }
 
-/* Content area: dark neutral tiers. */
-html[data-prototype-variant='C'] body {
-  background-color: #0D1117;
+html[data-prototype-variant='C'] .ant-layout {
+  background: var(--ant-color-bg-layout);
 }
 
-/* Brand frame: indigo gradient sider, solid deep-indigo header/drawer. */
-html[data-prototype-variant='C'] .ant-layout-sider.shell-chrome {
-  background: linear-gradient(180deg, #1D39C4 0%, #10239E 100%);
+/* ---- Dark ---- */
+html[data-prototype-variant='C'][data-color-scheme='dark'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='C'][data-color-scheme='dark'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-drawer div.ant-drawer-content {
+  background-color: #121925;
 }
 
-html[data-prototype-variant='C'] .ant-layout-header.shell-chrome,
-html[data-prototype-variant='C'] .shell-drawer div.ant-drawer-content {
-  background-color: #10239E;
+html[data-prototype-variant='C'][data-color-scheme='dark'] .ant-layout-header.shell-chrome {
+  background-image: radial-gradient(150px 40px at 10% 50%, rgba(47, 84, 235, 0.30) 0%, rgba(19, 194, 194, 0.10) 50%, transparent 85%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .ant-layout-sider.shell-chrome {
+  border-right: 1px solid rgba(148, 163, 184, 0.10);
 }
 
-/* Hairline where the brand frame meets the neutral content. */
-html[data-prototype-variant='C'] .ant-layout-header.shell-chrome {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-chrome {
+  --shell-ink: rgba(230, 237, 243, 0.94) !important;
+  --shell-ink-dim: rgba(230, 237, 243, 0.68) !important;
+  --shell-ink-hover: rgba(148, 163, 184, 0.10) !important;
+  --shell-ink-active: rgba(148, 163, 184, 0.16) !important;
+  --shell-hairline: rgba(148, 163, 184, 0.10) !important;
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-chrome ul.ant-menu-inline {
+  border-inline-end: none;
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(230, 237, 243, 0.68);
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: #E6EDF3;
+  background: rgba(19, 194, 194, 0.08);
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  color: #5CEAD8;
+  background: rgba(19, 194, 194, 0.14);
+  box-shadow: inset 3px 0 0 #13C2C2;
+}
+html[data-prototype-variant='C'][data-color-scheme='dark'] .shell-user-button .shell-avatar {
+  background-color: rgba(47, 84, 235, 0.34);
+  color: #D6E0FF;
 }
 
-html[data-prototype-variant='C'] .ant-layout-sider.shell-chrome {
-  border-right: 1px solid rgba(148, 163, 184, 0.12);
+html[data-prototype-variant='C'][data-color-scheme='dark'] .overview-card.ant-card,
+html[data-prototype-variant='C'][data-color-scheme='dark'] .login-card {
+  border-color: rgba(148, 163, 184, 0.10);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-/* Menu stays white-ink on the brand frame (chromeMenuTokens); the selected
-   item only gets a touch more presence. */
-html[data-prototype-variant='C'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
-  background: rgba(255, 255, 255, 0.28);
+html[data-prototype-variant='C'][data-color-scheme='dark'] .login-page {
+  background-color: #0B0F16;
+  background-image: radial-gradient(680px 360px at 50% 22%, rgba(47, 84, 235, 0.34) 0%, rgba(19, 194, 194, 0.11) 45%, transparent 75%);
 }
 
-/* Signature: cyan underline on the wordmark. */
-html[data-prototype-variant='C'] .shell-header .shell-brand {
-  padding-bottom: 2px;
-  border-bottom: 2px solid #13C2C2;
-}
-
-html[data-prototype-variant='C'] .login-brand .login-brand-title {
-  color: #85A5FF;
-}
-
-/* Cards: neutral dark top tier over the content base. */
-html[data-prototype-variant='C'] .overview-card.ant-card,
-html[data-prototype-variant='C'] .login-card {
-  background: #1D2432;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-html[data-prototype-variant='C'] .login-page {
-  background: #0D1117;
-}
-
-/* Cyan data accents inside the content area only. */
-html[data-prototype-variant='C'] .overview-card .overview-card-icon,
-html[data-prototype-variant='C'] .overview-stats-tile .overview-stats-tile-icon {
-  color: #13C2C2;
+html[data-prototype-variant='C'][data-color-scheme='dark'] .overview-card .overview-card-icon,
+html[data-prototype-variant='C'][data-color-scheme='dark'] .overview-stats-tile .overview-stats-tile-icon {
+  color: #2DD4BF;
   background: rgba(19, 194, 194, 0.12);
 }
-
-html[data-prototype-variant='C'] .overview-gpu-dot[data-status='online'] {
+html[data-prototype-variant='C'][data-color-scheme='dark'] .overview-gpu-dot[data-status='online'] {
   background: #6CCF8E;
 }
-
-html[data-prototype-variant='C'] .overview-gpu-dot[data-status='offline'] {
+html[data-prototype-variant='C'][data-color-scheme='dark'] .overview-gpu-dot[data-status='offline'] {
   background: #FF5286;
+}
+
+/* ---- Light baseline ---- */
+html[data-prototype-variant='C'][data-color-scheme='light'] .ant-layout-header.shell-chrome,
+html[data-prototype-variant='C'][data-color-scheme='light'] .ant-layout-sider.shell-chrome,
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-drawer div.ant-drawer-content {
+  background-color: #FFFFFF;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .ant-layout-header.shell-chrome {
+  background-image: radial-gradient(240px 64px at 12% 50%, rgba(47, 84, 235, 0.10) 0%, rgba(19, 194, 194, 0.06) 45%, transparent 80%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .ant-layout-sider.shell-chrome {
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-chrome {
+  --shell-ink: rgba(15, 23, 42, 0.88) !important;
+  --shell-ink-dim: rgba(15, 23, 42, 0.65) !important;
+  --shell-ink-hover: rgba(15, 23, 42, 0.05) !important;
+  --shell-ink-active: rgba(15, 23, 42, 0.08) !important;
+  --shell-hairline: rgba(15, 23, 42, 0.08) !important;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-chrome ul.ant-menu-inline {
+  border-inline-end: none;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item {
+  color: rgba(15, 23, 42, 0.65);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item:hover {
+  color: rgba(15, 23, 42, 0.88);
+  background: rgba(13, 148, 136, 0.06);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-chrome ul.ant-menu .ant-menu-item-selected {
+  color: #0B6E66;
+  background: rgba(13, 148, 136, 0.11);
+  box-shadow: inset 3px 0 0 #0D9488;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .shell-user-button .shell-avatar {
+  background-color: #EEF2FF;
+  color: #2F54EB;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .overview-card.ant-card,
+html[data-prototype-variant='C'][data-color-scheme='light'] .login-card {
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .login-page {
+  background-color: #EDF0F6;
+  background-image: radial-gradient(680px 360px at 50% 22%, rgba(47, 84, 235, 0.10) 0%, rgba(19, 194, 194, 0.06) 45%, transparent 75%);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .overview-card .overview-card-icon {
+  color: #0B7A72;
+  background: rgba(13, 148, 136, 0.10);
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .overview-gpu-dot[data-status='online'] {
+  background: #389E0D;
+}
+html[data-prototype-variant='C'][data-color-scheme='light'] .overview-gpu-dot[data-status='offline'] {
+  background: #CF1322;
+}
+
+html[data-prototype-variant='C'] .overview-stats-tile-value,
+html[data-prototype-variant='C'] .overview-gpu-driver,
+html[data-prototype-variant='C'] .overview-gpu-summary {
+  font-variant-numeric: tabular-nums;
 }
