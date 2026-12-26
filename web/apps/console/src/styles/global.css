@@ -41,6 +41,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Overlay hairlines (#50 T3, spec §4.5/§2.7): Dropdown menus and Modal faces
+   portal to <body>, so their 1px colorBorderSecondary edge lives here — the
+   only shared overlay rule set. antd carries no border by default; dark
+   elevated faces otherwise blend into the layout without an edge. The menu
+   border sits on the <ul> itself: divider items are <li>s inside with their
+   own padding, so nothing doubles up (submenu popups are separate
+   .ant-dropdown surfaces and get the same single hairline). The modal
+   selector out-specifies antd's runtime `.ant-modal .ant-modal-content`
+   (which resets border to 0 and lands after this static sheet). */
+.ant-dropdown .ant-dropdown-menu {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
+.ant-modal-root .ant-modal .ant-modal-content {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
 /* Checklist B5: dampen motion for users who prefer less. antd animations are
    CSS transitions/animation under the same query, so this covers them too. */
 @media (prefers-reduced-motion: reduce) {

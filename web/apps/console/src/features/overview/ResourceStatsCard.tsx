@@ -45,8 +45,8 @@ export default function ResourceStatsCard({ snapshot }: { snapshot: OverviewSnap
             <span
               className={
                 resources
-                  ? 'overview-stats-tile-value'
-                  : 'overview-stats-tile-value overview-stats-tile-value-empty'
+                  ? 'overview-stats-tile-value tnum'
+                  : 'overview-stats-tile-value overview-stats-tile-value-empty tnum'
               }
             >
               {resources ? resources[field] : '—'}

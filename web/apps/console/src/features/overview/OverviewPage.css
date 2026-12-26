@@ -1,7 +1,10 @@
-/* Overview page content (#37): light content-area cards on the antd cssVar
-   theme. Every color references a --ant-* token (theme/brand.ts) and spacing
-   follows the 4px grid, so the future dark theme (T7) inherits the whole
-   page with no edits here. */
+/* Overview page content (#37, dual-theme visuals #50 T3): card layering
+   follows the flagship dark spec (docs/specs/console-visual-design.md §4.3)
+   — lightness-step surfaces and 1px hairlines instead of heavy shadows.
+   Every color references a --ant-* token (theme/brand.ts) and spacing
+   follows the 4px grid. Status-dot values come from statusDotColors.ts via
+   inline custom properties (see the GPU dot rules below) so CSS and the
+   contract table share one source. */
 
 .overview-page {
   display: flex;
@@ -15,8 +18,12 @@
   margin-bottom: 4px;
 }
 
+/* antd `type="secondary"` resolves to colorTextDescription = tertiary ink
+   (0.45) in antd 5.29 — below the AA floor for body-level text (§2.5).
+   Element+class specificity keeps this ahead of antd's single-class rule. */
 .overview-header-subtitle.ant-typography {
   margin-bottom: 0;
+  color: var(--ant-color-text-secondary);
 }
 
 .overview-grid {
@@ -37,6 +44,17 @@
   grid-column: span 12;
 }
 
+/* Card surface (§4.3): container face + 1px hairline border, explicitly no
+   shadow — and no hover lift/scale/glow transitions (§4.17). The explicit
+   `transition: none` also resets antd's `all …` default so computed
+   transition-property stays decoration-free. */
+.overview-card.ant-card {
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  box-shadow: none;
+  transition: none;
+}
+
 /* Card title row: icon chip beside the card title. */
 .overview-card-title {
   display: inline-flex;
@@ -44,6 +62,8 @@
   gap: 8px;
 }
 
+/* Data-entry chip (§2.4.2 whitelist): the only cyan site on the page, 28px
+   square per §4.3. Light scheme swaps to the deep-teal icon pair. */
 .overview-card-icon {
   display: inline-flex;
   align-items: center;
@@ -51,15 +71,20 @@
   width: 28px;
   height: 28px;
   border-radius: var(--ant-border-radius, 6px);
-  background: var(--ant-color-primary-bg, #f0f5ff);
-  color: var(--ant-color-primary, #2f54eb);
+  background: rgba(19, 194, 194, 0.12);
+  color: #2dd4bf;
   font-size: 16px;
+}
+
+html[data-color-scheme='light'] .overview-card-icon {
+  background: rgba(13, 148, 136, 0.1);
+  color: #0b7a72;
 }
 
 /* GPU card: summary in the card extra slot, one row per accelerator. */
 .overview-gpu-summary {
   font-size: var(--ant-font-size-sm, 12px);
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  color: var(--ant-color-text-secondary);
 }
 
 .overview-gpu-list {
@@ -80,26 +105,36 @@
   border-radius: var(--ant-border-radius-lg, 8px);
 }
 
+/* Status dots (§2.6b): values arrive via inline custom properties injected
+   by GpuStatusCard from statusDotColors.ts (dark online #6ccf8e, light
+   online #389e0d, offline #64748b in both schemes). Offline must never use
+   --ant-color-text-disabled (~2:1 on the dark card) nor an error red. */
 .overview-gpu-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ant-color-text-disabled, rgba(0, 0, 0, 0.25));
+  background: var(--overview-dot-offline, #64748b);
 }
 
 .overview-gpu-dot[data-status='online'] {
-  background: var(--ant-color-success, #52c41a);
+  background: var(--overview-dot-online-dark, #6ccf8e);
 }
 
+html[data-color-scheme='light'] .overview-gpu-dot[data-status='online'] {
+  background: var(--overview-dot-online-light, #389e0d);
+}
+
+/* The name stays primary ink even next to an offline dot — offline is a
+   resource state, not a text disabling (§4.16). */
 .overview-gpu-name {
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+  color: var(--ant-color-text);
 }
 
 .overview-gpu-driver {
   margin-left: auto;
   font-size: var(--ant-font-size-sm, 12px);
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  color: var(--ant-color-text-secondary);
 }
 
 /* Designed empty state, shared by the cards. */
@@ -112,6 +147,7 @@
   text-align: center;
 }
 
+/* Decorative icon inside the empty state may use tertiary ink (§4.13). */
 .overview-empty-icon {
   display: inline-flex;
   align-items: center;
@@ -119,21 +155,27 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.02));
-  color: var(--ant-color-text-tertiary, rgba(0, 0, 0, 0.45));
+  background: var(--ant-color-fill-quaternary);
+  color: var(--ant-color-text-tertiary);
   font-size: 24px;
 }
 
 .overview-empty-title {
   font-size: var(--ant-font-size-lg, 16px);
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+  color: var(--ant-color-text);
 }
 
 .overview-empty-desc {
   max-width: 360px;
   margin: 0;
   font-size: var(--ant-font-size-sm, 12px);
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  color: var(--ant-color-text-secondary);
+}
+
+/* Backup for a future antd `Empty` swap (§4.13): keep its description at
+   secondary ink so the AA floor survives a component switch. */
+.overview-card .ant-empty-description {
+  color: var(--ant-color-text-secondary);
 }
 
 /* Stats card: three category tiles, value dash + hint while no API exists. */
@@ -150,7 +192,7 @@
   gap: 8px;
   padding: 16px;
   border-radius: var(--ant-border-radius-lg, 8px);
-  background: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.02));
+  background: var(--ant-color-fill-quaternary);
 }
 
 .overview-stats-tile-icon {
@@ -162,16 +204,17 @@
   font-size: var(--ant-font-size-heading-3, 24px);
   font-weight: 600;
   line-height: 1;
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+  color: var(--ant-color-text);
 }
 
+/* Placeholder dash only (WCAG inactive-content exemption, §4.13). */
 .overview-stats-tile-value-empty {
   color: var(--ant-color-text-disabled, rgba(0, 0, 0, 0.25));
 }
 
 .overview-stats-tile-label {
   font-size: var(--ant-font-size-sm, 12px);
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  color: var(--ant-color-text-secondary);
 }
 
 .overview-stats-card .overview-empty {
@@ -192,6 +235,8 @@
   gap: 8px;
 }
 
+/* Neutral default Tag stays (§4.11): no preset color, T1's global colorBorder
+   keeps the border light, margin-left auto pins it to the button's right. */
 .overview-shortcut-tag {
   margin-left: auto;
 }
