@@ -246,6 +246,10 @@ describe('LoginPage', () => {
     fillAndSubmit('alice', 'secret');
 
     await screen.findByText(/try again in 60s/);
+    // T4 (#51, spec §4.8): the 429 countdown digits ride `.tnum` so the
+    // per-second tick never shifts the line horizontally.
+    const countdown = screen.getByText(/try again in 60s/);
+    expect(countdown.closest('.tnum')).not.toBeNull();
     const button = screen.getByRole('button', { name: 'Sign in' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });

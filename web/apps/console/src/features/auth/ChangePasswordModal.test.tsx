@@ -234,6 +234,9 @@ describe('ChangePasswordModal', () => {
     submitForm();
 
     expect(await screen.findByText('尝试过于频繁，请 7 秒后再试')).toBeTruthy();
+    // T4 (#51, spec §4.8): the rate-limit countdown digits ride `.tnum`.
+    const countdown = screen.getByText('尝试过于频繁，请 7 秒后再试');
+    expect(countdown.closest('.tnum')).not.toBeNull();
     expect(screen.getByRole('button', { name: '确认修改' })).toHaveProperty('disabled', true);
   });
 
