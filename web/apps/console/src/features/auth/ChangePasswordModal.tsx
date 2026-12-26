@@ -6,6 +6,7 @@ import { ChangePasswordError, changePassword } from './changePassword';
 import { passwordPolicyIssue } from './passwordPolicy';
 import useCountdown from '../../lib/useCountdown';
 import PasswordPolicyList from './PasswordPolicyList';
+import './ChangePasswordModal.css';
 
 type ChangePasswordModalProps = {
   open: boolean;

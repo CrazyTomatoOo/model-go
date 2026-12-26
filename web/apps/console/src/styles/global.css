@@ -41,6 +41,30 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Field-level validation error text (§4.8 AA fix, #49 T2): antd defaults the
+   explainer to `colorError`, which fails 4.5:1 on the card surfaces in both
+   schemes. Scheme-scoped overrides here — the global colorErrorText token is
+   deliberately untouched (Alert message must stay colorText per §4.9). */
+html[data-color-scheme='dark'] .ant-form-item .ant-form-item-explain-error {
+  color: #ff7a8a;
+}
+
+html[data-color-scheme='light'] .ant-form-item .ant-form-item-explain-error {
+  color: #cf1322;
+}
+
+/* Floating-layer hairline (§2.7): Modal/Dropdown elevated faces get a 1px
+   secondary border so their edge reads against shell and content surfaces.
+   Portaled to <body>, so the rules are element-qualified here (global.css
+   is the one stylesheet guaranteed to load for every portal). */
+.ant-modal .ant-modal-content {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
+.ant-dropdown .ant-dropdown-menu {
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
 /* Checklist B5: dampen motion for users who prefer less. antd animations are
    CSS transitions/animation under the same query, so this covers them too. */
 @media (prefers-reduced-motion: reduce) {

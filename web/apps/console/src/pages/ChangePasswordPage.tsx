@@ -89,7 +89,7 @@ export default function ChangePasswordPage() {
 
   return (
     <div className="change-password-page">
-      <Card style={{ maxWidth: 420, width: '100%' }}>
+      <Card className="change-password-card" style={{ maxWidth: 420, width: '100%' }}>
         <Typography.Title level={1}>{t('changePassword.title')}</Typography.Title>
         <Form form={form} layout="vertical" onFinish={onFinish} onValuesChange={() => setErrorKey(null)}>
         <Form.Item
