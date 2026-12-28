@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/main.tsx"],
+  "project": ["src/**/*.{ts,tsx}"],
+  "vitest": {
+    "config": "vite.config.ts",
+    "entry": ["src/**/*.test.{ts,tsx}"]
+  },
+  "playwright": {
+    "config": "playwright.config.ts",
+    "entry": ["e2e/**/*.spec.ts"]
+  },
+  "ignoreExportsUsedInFile": true,
+  "ignore": [
+    "src/i18n/constants.ts"
+  ]
+}
